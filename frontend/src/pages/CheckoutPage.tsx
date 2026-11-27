@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../contexts/CartContext';
 import { orderService, ShippingAddress } from '../services/order.service';
+import { accountService, CreditInfo } from '../services/account.service';
 
 declare global {
   interface Window {
@@ -13,6 +14,8 @@ export function CheckoutPage() {
   const { cart } = useCart();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [creditInfo, setCreditInfo] = useState<CreditInfo | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<'razorpay' | 'credit'>('razorpay');
   const [shippingAddress, setShippingAddress] = useState<ShippingAddress>({
     contact_name: '',
     phone: '',
@@ -23,6 +26,19 @@ export function CheckoutPage() {
     postal_code: '',
     country: 'India',
   });
+
+  useEffect(() => {
+    loadCreditInfo();
+  }, []);
+
+  const loadCreditInfo = async () => {
+    try {
+      const data = await accountService.getCreditInfo();
+      setCreditInfo(data);
+    } catch (error) {
+      console.error('Failed to load credit info:', error);
+    }
+  };
 
   if (!cart || cart.items.length === 0) {
     return (
@@ -54,9 +70,15 @@ export function CheckoutPage() {
 
     try {
       // Create order on backend
-      const orderData = await orderService.createOrder(shippingAddress);
+      const orderData = await orderService.createOrder(shippingAddress, paymentMethod);
 
-      // Open Razorpay payment modal
+      // For credit orders, navigate directly to confirmation
+      if (paymentMethod === 'credit') {
+        navigate(`/order-confirmation/${orderData.order_number}`);
+        return;
+      }
+
+      // For Razorpay, open payment modal
       const options = {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
         amount: orderData.amount * 100, // Amount in paise
@@ -225,13 +247,70 @@ export function CheckoutPage() {
                   </div>
                 </div>
 
+                {/* Payment Method Selection */}
+                {creditInfo && creditInfo.has_credit && (
+                  <div className="pt-6 border-t">
+                    <h3 className="text-lg font-medium text-gray-900 mb-4">Payment Method</h3>
+                    <div className="space-y-3">
+                      <label className="flex items-start p-4 border rounded-lg cursor-pointer hover:bg-gray-50">
+                        <input
+                          type="radio"
+                          name="payment_method"
+                          value="razorpay"
+                          checked={paymentMethod === 'razorpay'}
+                          onChange={(e) => setPaymentMethod(e.target.value as 'razorpay')}
+                          className="mt-1 mr-3"
+                        />
+                        <div className="flex-1">
+                          <div className="font-medium text-gray-900">Pay Now (Razorpay)</div>
+                          <div className="text-sm text-gray-600">
+                            Pay using UPI, Cards, Net Banking
+                          </div>
+                        </div>
+                      </label>
+
+                      <label className="flex items-start p-4 border rounded-lg cursor-pointer hover:bg-gray-50">
+                        <input
+                          type="radio"
+                          name="payment_method"
+                          value="credit"
+                          checked={paymentMethod === 'credit'}
+                          onChange={(e) => setPaymentMethod(e.target.value as 'credit')}
+                          className="mt-1 mr-3"
+                        />
+                        <div className="flex-1">
+                          <div className="font-medium text-gray-900">Pay with Credit Account</div>
+                          <div className="text-sm text-gray-600">
+                            Available: ₹{creditInfo.available_credit.toFixed(2)} | Total: ₹
+                            {cart.totals.total.toFixed(2)}
+                          </div>
+                          {cart.totals.total > creditInfo.available_credit && (
+                            <div className="text-sm text-red-600 mt-1">
+                              Insufficient credit for this order
+                            </div>
+                          )}
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+                )}
+
                 <div className="pt-6">
                   <button
                     type="submit"
-                    disabled={loading}
+                    disabled={
+                      loading ||
+                      (paymentMethod === 'credit' &&
+                        creditInfo &&
+                        cart.totals.total > creditInfo.available_credit)
+                    }
                     className="w-full px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-50"
                   >
-                    {loading ? 'Processing...' : 'Proceed to Payment'}
+                    {loading
+                      ? 'Processing...'
+                      : paymentMethod === 'credit'
+                      ? 'Place Order on Credit'
+                      : 'Proceed to Payment'}
                   </button>
                 </div>
               </form>

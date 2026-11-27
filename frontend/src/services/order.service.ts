@@ -14,9 +14,13 @@ export interface ShippingAddress {
 export interface CreateOrderResponse {
   order_id: number;
   order_number: string;
-  razorpay_order_id: string;
-  amount: number;
-  currency: string;
+  razorpay_order_id?: string;
+  amount?: number;
+  currency?: string;
+  payment_type?: string;
+  total?: number;
+  status?: string;
+  message?: string;
 }
 
 export interface VerifyPaymentRequest {
@@ -60,8 +64,11 @@ export interface OrderItem {
 }
 
 export const orderService = {
-  async createOrder(shipping_address: ShippingAddress): Promise<CreateOrderResponse> {
-    const response = await api.post('/orders', { shipping_address });
+  async createOrder(
+    shipping_address: ShippingAddress,
+    payment_type: 'razorpay' | 'credit' = 'razorpay'
+  ): Promise<CreateOrderResponse> {
+    const response = await api.post('/orders', { shipping_address, payment_type });
     return response.data;
   },
 

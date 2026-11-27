@@ -13,7 +13,7 @@ const razorpay = new Razorpay({
 
 /**
  * POST /api/orders
- * Create order from cart with Razorpay payment
+ * Create order from cart with Razorpay payment or credit
  */
 export async function createOrder(req: Request, res: Response) {
   try {
@@ -25,11 +25,17 @@ export async function createOrder(req: Request, res: Response) {
       });
     }
 
-    const { shipping_address } = req.body;
+    const { shipping_address, payment_type = 'razorpay' } = req.body;
 
     if (!shipping_address) {
       return res.status(400).json({
         error: { code: 'VALIDATION_ERROR', message: 'Shipping address is required' },
+      });
+    }
+
+    if (!['razorpay', 'credit'].includes(payment_type)) {
+      return res.status(400).json({
+        error: { code: 'VALIDATION_ERROR', message: 'Invalid payment type' },
       });
     }
 
@@ -41,12 +47,21 @@ export async function createOrder(req: Request, res: Response) {
       .select([
         'users.customer_id',
         'customers.billing_address',
+        'customers.has_credit',
+        'customers.credit_limit',
       ])
       .executeTakeFirst();
 
     if (!user || !user.customer_id) {
       return res.status(400).json({
         error: { code: 'BAD_REQUEST', message: 'Customer not found' },
+      });
+    }
+
+    // Validate credit payment option
+    if (payment_type === 'credit' && !user.has_credit) {
+      return res.status(400).json({
+        error: { code: 'CREDIT_NOT_AVAILABLE', message: 'Credit account not approved' },
       });
     }
 
@@ -100,19 +115,47 @@ export async function createOrder(req: Request, res: Response) {
       customerState
     );
 
+    // For credit orders, validate available credit
+    if (payment_type === 'credit') {
+      // Calculate outstanding balance
+      const outstandingResult = await db
+        .selectFrom('invoices')
+        .select(db.fn.sum<number>('invoices.total').as('outstanding'))
+        .where('customer_id', '=', user.customer_id)
+        .where('payment_status', '=', 'unpaid')
+        .executeTakeFirst();
+
+      const outstandingBalance = Number(outstandingResult?.outstanding || 0);
+      const creditLimit = Number(user.credit_limit || 0);
+      const availableCredit = creditLimit - outstandingBalance;
+
+      if (totals.total > availableCredit) {
+        return res.status(400).json({
+          error: {
+            code: 'INSUFFICIENT_CREDIT',
+            message: `Insufficient credit. Available: ₹${availableCredit.toFixed(2)}, Required: ₹${totals.total.toFixed(2)}`,
+          },
+        });
+      }
+    }
+
     // Generate order number
     const orderNumber = `ORD-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
 
-    // Create Razorpay order
-    const razorpayOrder = await razorpay.orders.create({
-      amount: Math.round(totals.total * 100), // Amount in paise
-      currency: 'INR',
-      receipt: orderNumber,
-      notes: {
-        customer_id: user.customer_id.toString(),
-        user_id: userId.toString(),
-      },
-    });
+    // Create Razorpay order only for razorpay payment
+    let razorpayOrderId = null;
+    if (payment_type === 'razorpay') {
+      const razorpayOrder = await razorpay.orders.create({
+        amount: Math.round(totals.total * 100), // Amount in paise
+        currency: 'INR',
+        receipt: orderNumber,
+        notes: {
+          customer_id: user.customer_id.toString(),
+          user_id: userId.toString(),
+        },
+      });
+      razorpayOrderId = razorpayOrder.id;
+    }
 
     // Create order in database
     const order = await db
@@ -122,14 +165,14 @@ export async function createOrder(req: Request, res: Response) {
         customer_id: user.customer_id,
         user_id: userId,
         shipping_address,
-        payment_type: 'razorpay',
-        payment_status: 'pending',
-        razorpay_order_id: razorpayOrder.id,
+        payment_type,
+        payment_status: payment_type === 'credit' ? 'pending' : 'pending',
+        razorpay_order_id: razorpayOrderId,
         subtotal: totals.subtotal,
         gst_amount: totals.gst.total,
         shipping_charge: totals.shipping,
         total: totals.total,
-        status: 'pending',
+        status: payment_type === 'credit' ? 'confirmed' : 'pending',
       })
       .returningAll()
       .executeTakeFirst();
@@ -156,10 +199,41 @@ export async function createOrder(req: Request, res: Response) {
         .execute();
     }
 
+    // For credit orders, reduce stock immediately and clear cart
+    if (payment_type === 'credit') {
+      // Reduce stock quantities
+      for (const item of cartItems) {
+        await db
+          .updateTable('products')
+          .set({
+            stock_quantity: sql`stock_quantity - ${item.quantity}`,
+            updated_at: sql`now()`,
+          })
+          .where('id', '=', item.product_id)
+          .execute();
+      }
+
+      // Clear cart
+      await db
+        .deleteFrom('cart_items')
+        .where('user_id', '=', userId)
+        .execute();
+
+      return res.status(201).json({
+        order_id: order!.id,
+        order_number: orderNumber,
+        payment_type: 'credit',
+        total: totals.total,
+        status: 'confirmed',
+        message: 'Order placed successfully on credit',
+      });
+    }
+
+    // For Razorpay orders
     return res.status(201).json({
       order_id: order!.id,
       order_number: orderNumber,
-      razorpay_order_id: razorpayOrder.id,
+      razorpay_order_id: razorpayOrderId,
       amount: totals.total,
       currency: 'INR',
     });
