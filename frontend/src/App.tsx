@@ -21,6 +21,7 @@ import { AdminOrdersPage } from './pages/admin/AdminOrdersPage';
 import { AdminOrderDetailPage } from './pages/admin/AdminOrderDetailPage';
 import { AdminCustomersPage } from './pages/admin/AdminCustomersPage';
 import { AdminCustomerDetailPage } from './pages/admin/AdminCustomerDetailPage';
+import { AdminCreditReviewPage } from './pages/admin/AdminCreditReviewPage';
 
 function App() {
   return (
@@ -144,6 +145,14 @@ function App() {
             element={
               <ProtectedRoute requireRole="admin">
                 <AdminCustomerDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/credit-review"
+            element={
+              <ProtectedRoute requireRole="admin">
+                <AdminCreditReviewPage />
               </ProtectedRoute>
             }
           />

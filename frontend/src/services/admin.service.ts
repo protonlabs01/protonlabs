@@ -181,4 +181,42 @@ export const adminService = {
     });
     return response.data;
   },
+
+  // Credit Review
+  async getCreditReviewOrders(): Promise<{
+    orders: Array<{
+      id: number;
+      order_number: string;
+      customer_id: number;
+      total: number;
+      status: string;
+      payment_type: string;
+      created_at: string;
+      organization_name: string;
+      contact_person_name: string;
+      email: string;
+      credit_limit: number;
+      available_credit: number;
+      over_limit_amount: number;
+    }>;
+    count: number;
+  }> {
+    const response = await api.get('/admin/orders/credit-review');
+    return response.data;
+  },
+
+  async approveCreditOrder(
+    orderId: number,
+    approved: boolean,
+    rejection_reason?: string
+  ): Promise<{
+    order: any;
+    message: string;
+  }> {
+    const response = await api.post(`/admin/orders/${orderId}/approve-credit`, {
+      approved,
+      rejection_reason,
+    });
+    return response.data;
+  },
 };

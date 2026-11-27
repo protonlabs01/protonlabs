@@ -25,6 +25,7 @@ export function OrdersPage() {
   const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
       pending: 'bg-yellow-100 text-yellow-800',
+      pending_credit_review: 'bg-orange-100 text-orange-800',
       confirmed: 'bg-blue-100 text-blue-800',
       processing: 'bg-purple-100 text-purple-800',
       shipped: 'bg-indigo-100 text-indigo-800',
@@ -32,6 +33,13 @@ export function OrdersPage() {
       cancelled: 'bg-red-100 text-red-800',
     };
     return colors[status] || 'bg-gray-100 text-gray-800';
+  };
+
+  const getStatusLabel = (status: string) => {
+    if (status === 'pending_credit_review') {
+      return 'Pending Credit Review';
+    }
+    return status.charAt(0).toUpperCase() + status.slice(1);
   };
 
   const getPaymentStatusColor = (status: string) => {
@@ -108,7 +116,7 @@ export function OrdersPage() {
                       order.status
                     )}`}
                   >
-                    {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                    {getStatusLabel(order.status)}
                   </span>
                   <span
                     className={`px-3 py-1 rounded-full text-xs font-semibold ${getPaymentStatusColor(
@@ -118,6 +126,15 @@ export function OrdersPage() {
                     Payment: {order.payment_status.charAt(0).toUpperCase() + order.payment_status.slice(1)}
                   </span>
                 </div>
+
+                {order.status === 'pending_credit_review' && (
+                  <div className="mb-4 p-3 bg-orange-50 border border-orange-200 rounded">
+                    <p className="text-sm text-orange-800">
+                      ⚠️ This order exceeds your available credit limit and is pending admin approval.
+                      You will be notified once the review is complete.
+                    </p>
+                  </div>
+                )}
 
                 <div className="border-t pt-4">
                   <div className="grid grid-cols-2 gap-4 text-sm">
