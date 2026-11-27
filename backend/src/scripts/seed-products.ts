@@ -27,7 +27,8 @@ async function seedProducts() {
       if (existing) {
         insertedCategories.push(existing);
       } else {
-        const result = await db
+        // @ts-ignore - seed script
+      const result = await db
           .insertInto('categories')
           .values(cat)
           .returningAll()

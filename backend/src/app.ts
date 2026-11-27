@@ -6,6 +6,7 @@ import { checkDatabaseConnection } from './db/connection.js';
 import authRoutes from './routes/auth.routes.js';
 import productRoutes from './routes/product.routes.js';
 import categoryRoutes from './routes/category.routes.js';
+import adminProductRoutes from './routes/admin/product.routes.js';
 
 export const app = express();
 
@@ -62,6 +63,7 @@ app.get('/health', async (_req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
+app.use('/api/admin', adminProductRoutes);
 
 // 404 handler
 app.use((_req, res) => {
