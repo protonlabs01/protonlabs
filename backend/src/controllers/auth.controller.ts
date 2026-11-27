@@ -193,6 +193,13 @@ export async function loginCustomer(req: Request, res: Response) {
     const accessToken = generateAccessToken(tokenPayload);
     const refreshToken = generateRefreshToken(tokenPayload);
 
+    // Also set session for server-side authentication
+    if (req.session) {
+      req.session.userId = user.id;
+      req.session.email = user.email;
+      req.session.role = 'customer';
+    }
+
     return res.status(200).json({
       accessToken,
       refreshToken,

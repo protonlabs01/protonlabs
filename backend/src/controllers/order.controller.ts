@@ -6,10 +6,12 @@ import { sql } from 'kysely';
 import { calculateCartTotals } from '../utils/gst.js';
 
 // Initialize Razorpay
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID || '',
-  key_secret: process.env.RAZORPAY_KEY_SECRET || '',
-});
+const razorpay = process.env.NODE_ENV === 'test'
+  ? null
+  : new Razorpay({
+      key_id: process.env.RAZORPAY_KEY_ID || '',
+      key_secret: process.env.RAZORPAY_KEY_SECRET || '',
+    });
 
 /**
  * POST /api/orders
@@ -153,6 +155,9 @@ export async function createOrder(req: Request, res: Response) {
     // Create Razorpay order only for razorpay payment
     let razorpayOrderId = null;
     if (payment_type === 'razorpay') {
+      if (!razorpay) {
+        throw new Error('Razorpay not configured');
+      }
       const razorpayOrder = await razorpay.orders.create({
         amount: Math.round(totals.total * 100), // Amount in paise
         currency: 'INR',

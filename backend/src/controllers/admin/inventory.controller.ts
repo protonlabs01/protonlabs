@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { db } from '../../db';
+import { db } from '../../db/connection.js';
 import { z } from 'zod';
 import { sql } from 'kysely';
 

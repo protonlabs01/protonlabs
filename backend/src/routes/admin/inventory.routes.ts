@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import { requireAdmin } from '../../middleware/auth.middleware';
 import {
   receiveInventory,
   listInventoryReceipts,
@@ -11,8 +10,7 @@ import {
 
 const router = Router();
 
-// All routes require admin authentication
-router.use(requireAdmin);
+// All routes require admin authentication (checked in controllers)
 
 // Inventory receipt routes
 router.post('/receive', receiveInventory);
