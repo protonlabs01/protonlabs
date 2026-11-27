@@ -52,11 +52,13 @@ export function AdminDashboard() {
             <p className="text-gray-600">View and manage customer orders</p>
           </Link>
 
-          <div className="bg-white shadow-sm rounded-lg p-6 opacity-50 cursor-not-allowed">
+          <Link
+            to="/admin/customers"
+            className="bg-white shadow-sm rounded-lg p-6 hover:shadow-md transition-shadow"
+          >
             <h3 className="text-lg font-semibold text-gray-900 mb-2">Customer Management</h3>
-            <p className="text-gray-600">Manage customer accounts and credit</p>
-            <span className="text-xs text-gray-500 mt-2 block">Coming soon</span>
-          </div>
+            <p className="text-gray-600">Manage customer accounts and credit approvals</p>
+          </Link>
         </div>
       </div>
     </div>

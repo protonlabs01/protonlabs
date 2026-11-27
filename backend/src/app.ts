@@ -8,8 +8,10 @@ import productRoutes from './routes/product.routes.js';
 import categoryRoutes from './routes/category.routes.js';
 import cartRoutes from './routes/cart.routes.js';
 import orderRoutes from './routes/order.routes.js';
+import accountRoutes from './routes/account.routes.js';
 import adminProductRoutes from './routes/admin/product.routes.js';
 import adminOrderRoutes from './routes/admin/order.routes.js';
+import adminCustomerRoutes from './routes/admin/customer.routes.js';
 
 export const app = express();
 
@@ -68,8 +70,10 @@ app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
+app.use('/api/account', accountRoutes);
 app.use('/api/admin/products', adminProductRoutes);
 app.use('/api/admin/orders', adminOrderRoutes);
+app.use('/api/admin/customers', adminCustomerRoutes);
 
 // 404 handler
 app.use((_req, res) => {

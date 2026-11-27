@@ -1,13 +1,41 @@
+import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { accountService, CreditInfo } from '../services/account.service';
 
 export function Dashboard() {
   const { user, customer, logout } = useAuth();
   const navigate = useNavigate();
+  const [creditInfo, setCreditInfo] = useState<CreditInfo | null>(null);
+  const [loadingCredit, setLoadingCredit] = useState(true);
+
+  useEffect(() => {
+    loadCreditInfo();
+  }, []);
+
+  const loadCreditInfo = async () => {
+    try {
+      const data = await accountService.getCreditInfo();
+      setCreditInfo(data);
+    } catch (error) {
+      console.error('Failed to load credit info:', error);
+    } finally {
+      setLoadingCredit(false);
+    }
+  };
 
   const handleLogout = () => {
     logout();
     navigate('/login');
+  };
+
+  const formatCurrency = (amount: number) => {
+    return `₹${Number(amount).toFixed(2)}`;
+  };
+
+  const formatPaymentTerms = (terms: string | null) => {
+    if (!terms) return 'N/A';
+    return terms.replace('net_', 'Net ') + ' days';
   };
 
   return (
@@ -57,6 +85,90 @@ export function Dashboard() {
           </div>
         </div>
       </div>
+
+      {creditInfo && creditInfo.has_credit && (
+        <div
+          style={{
+            backgroundColor: 'white',
+            padding: '24px',
+            borderRadius: '8px',
+            marginBottom: '24px',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+          }}
+        >
+          <h2 style={{ marginBottom: '16px' }}>Credit Account</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px' }}>
+            <div
+              style={{
+                backgroundColor: '#e3f2fd',
+                padding: '16px',
+                borderRadius: '8px',
+              }}
+            >
+              <p style={{ fontSize: '14px', color: '#666', marginBottom: '4px' }}>Credit Limit</p>
+              <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#1976d2' }}>
+                {formatCurrency(creditInfo.credit_limit)}
+              </p>
+            </div>
+            <div
+              style={{
+                backgroundColor: '#e8f5e9',
+                padding: '16px',
+                borderRadius: '8px',
+              }}
+            >
+              <p style={{ fontSize: '14px', color: '#666', marginBottom: '4px' }}>
+                Available Credit
+              </p>
+              <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#388e3c' }}>
+                {formatCurrency(creditInfo.available_credit)}
+              </p>
+            </div>
+            <div
+              style={{
+                backgroundColor: '#fff3e0',
+                padding: '16px',
+                borderRadius: '8px',
+              }}
+            >
+              <p style={{ fontSize: '14px', color: '#666', marginBottom: '4px' }}>
+                Outstanding Balance
+              </p>
+              <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#f57c00' }}>
+                {formatCurrency(creditInfo.outstanding_balance)}
+              </p>
+            </div>
+            <div
+              style={{
+                backgroundColor: '#f5f5f5',
+                padding: '16px',
+                borderRadius: '8px',
+              }}
+            >
+              <p style={{ fontSize: '14px', color: '#666', marginBottom: '4px' }}>Payment Terms</p>
+              <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#333' }}>
+                {formatPaymentTerms(creditInfo.payment_terms)}
+              </p>
+            </div>
+          </div>
+          {creditInfo.available_credit < creditInfo.credit_limit * 0.2 && (
+            <div
+              style={{
+                marginTop: '16px',
+                padding: '12px',
+                backgroundColor: '#fff9e6',
+                border: '1px solid #ffd966',
+                borderRadius: '8px',
+              }}
+            >
+              <p style={{ fontSize: '14px', color: '#8b6914', margin: 0 }}>
+                ⚠️ Your available credit is running low. Please clear outstanding invoices or
+                contact us to increase your limit.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
 
       <div
         style={{

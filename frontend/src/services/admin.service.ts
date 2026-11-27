@@ -118,4 +118,67 @@ export const adminService = {
     const response = await api.post(`/admin/orders/${orderId}/cancel`, { reason });
     return response.data;
   },
+
+  // Customer Management
+  async listCustomers(
+    page = 1,
+    limit = 20
+  ): Promise<{
+    customers: Array<{
+      id: number;
+      organization_name: string;
+      contact_person_name: string;
+      email: string;
+      phone: string;
+      has_credit: boolean;
+      credit_limit: number | null;
+      payment_terms: string | null;
+      outstanding_balance: number;
+      available_credit: number;
+      is_active: boolean;
+    }>;
+    pagination: { page: number; limit: number; total: number; totalPages: number };
+  }> {
+    const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+    const response = await api.get(`/admin/customers?${params}`);
+    return response.data;
+  },
+
+  async getCustomerDetails(customerId: number): Promise<{
+    customer: {
+      id: number;
+      organization_name: string;
+      contact_person_name: string;
+      email: string;
+      phone: string;
+      gstin: string;
+      billing_address: any;
+      has_credit: boolean;
+      credit_limit: number | null;
+      payment_terms: string | null;
+      outstanding_balance: number;
+      available_credit: number;
+      user_email: string;
+      is_active: boolean;
+    };
+    orders: Array<any>;
+  }> {
+    const response = await api.get(`/admin/customers/${customerId}`);
+    return response.data;
+  },
+
+  async setCustomerCredit(
+    customerId: number,
+    credit_limit: number,
+    payment_terms: 'net_15' | 'net_30' | 'net_45' | 'net_60'
+  ): Promise<{
+    customer: any;
+    message: string;
+  }> {
+    const response = await api.post(`/admin/customers/${customerId}/credit`, {
+      credit_limit,
+      payment_terms,
+    });
+    return response.data;
+  },
 };

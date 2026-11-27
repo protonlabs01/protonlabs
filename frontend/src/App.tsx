@@ -19,6 +19,8 @@ import { ProductFormPage } from './pages/admin/ProductFormPage';
 import { CategoryManagementPage } from './pages/admin/CategoryManagementPage';
 import { AdminOrdersPage } from './pages/admin/AdminOrdersPage';
 import { AdminOrderDetailPage } from './pages/admin/AdminOrderDetailPage';
+import { AdminCustomersPage } from './pages/admin/AdminCustomersPage';
+import { AdminCustomerDetailPage } from './pages/admin/AdminCustomerDetailPage';
 
 function App() {
   return (
@@ -126,6 +128,22 @@ function App() {
             element={
               <ProtectedRoute requireRole="admin">
                 <AdminOrderDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/customers"
+            element={
+              <ProtectedRoute requireRole="admin">
+                <AdminCustomersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/customers/:id"
+            element={
+              <ProtectedRoute requireRole="admin">
+                <AdminCustomerDetailPage />
               </ProtectedRoute>
             }
           />
