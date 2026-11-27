@@ -1,5 +1,6 @@
 import api from './auth.service';
 import { Product, Category } from './product.service';
+import { Order, OrderItem } from './order.service';
 
 export interface CreateProductData {
   sku: string;
@@ -73,6 +74,48 @@ export const adminService = {
 
   async deleteCategory(id: number): Promise<{ message: string }> {
     const response = await api.delete(`/admin/categories/${id}`);
+    return response.data;
+  },
+
+  // Order Management
+  async listOrders(
+    page = 1,
+    limit = 20,
+    filters?: { status?: string; payment_status?: string }
+  ): Promise<{
+    orders: Order[];
+    pagination: { page: number; limit: number; total: number; totalPages: number };
+  }> {
+    const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+    if (filters?.status) params.append('status', filters.status);
+    if (filters?.payment_status) params.append('payment_status', filters.payment_status);
+
+    const response = await api.get(`/admin/orders?${params}`);
+    return response.data;
+  },
+
+  async getOrderDetails(orderId: number): Promise<{ order: Order; items: OrderItem[] }> {
+    const response = await api.get(`/admin/orders/${orderId}`);
+    return response.data;
+  },
+
+  async updateOrderStatus(
+    orderId: number,
+    status: string,
+    tracking_number?: string
+  ): Promise<{ order: Order; message: string }> {
+    const response = await api.patch(`/admin/orders/${orderId}/status`, {
+      status,
+      tracking_number,
+    });
+    return response.data;
+  },
+
+  async cancelOrder(
+    orderId: number,
+    reason?: string
+  ): Promise<{ order: Order; message: string }> {
+    const response = await api.post(`/admin/orders/${orderId}/cancel`, { reason });
     return response.data;
   },
 };
