@@ -5,6 +5,8 @@ import {
   listInventoryReceipts,
   adjustStock,
   listStockAdjustments,
+  listLowStockProducts,
+  listOutOfStockProducts,
 } from '../../controllers/admin/inventory.controller';
 
 const router = Router();
@@ -19,5 +21,9 @@ router.get('/receipts', listInventoryReceipts);
 // Stock adjustment routes
 router.post('/adjust', adjustStock);
 router.get('/adjustments', listStockAdjustments);
+
+// Stock status routes
+router.get('/low-stock', listLowStockProducts);
+router.get('/out-of-stock', listOutOfStockProducts);
 
 export default router;

@@ -224,4 +224,20 @@ export const adminService = {
     const response = await api.post(`/admin/orders/${orderId}/confirm-bank-transfer`);
     return response.data;
   },
+
+  async getLowStockProducts(): Promise<{
+    products: any[];
+    count: number;
+  }> {
+    const response = await api.get('/admin/inventory/low-stock');
+    return response.data;
+  },
+
+  async getOutOfStockProducts(): Promise<{
+    products: any[];
+    count: number;
+  }> {
+    const response = await api.get('/admin/inventory/out-of-stock');
+    return response.data;
+  },
 };

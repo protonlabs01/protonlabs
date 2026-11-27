@@ -324,3 +324,74 @@ export async function listStockAdjustments(req: Request, res: Response) {
     res.status(500).json({ error: 'Failed to list stock adjustments' });
   }
 }
+
+/**
+ * List low-stock products
+ * GET /api/admin/inventory/low-stock
+ */
+export async function listLowStockProducts(req: Request, res: Response) {
+  try {
+    const products = await db
+      .selectFrom('products')
+      .innerJoin('categories', 'products.category_id', 'categories.id')
+      .select([
+        'products.id',
+        'products.sku',
+        'products.name',
+        'products.manufacturer',
+        'products.stock_quantity',
+        'products.low_stock_threshold',
+        'products.base_price',
+        'products.gst_rate',
+        'categories.name as category_name',
+      ])
+      .where('products.is_active', '=', true)
+      .where('products.stock_quantity', '>', 0)
+      .where(sql`products.stock_quantity <= products.low_stock_threshold`)
+      .orderBy('products.stock_quantity', 'asc')
+      .execute();
+
+    res.json({
+      products,
+      count: products.length,
+    });
+  } catch (error) {
+    console.error('Error listing low-stock products:', error);
+    res.status(500).json({ error: 'Failed to list low-stock products' });
+  }
+}
+
+/**
+ * List out-of-stock products
+ * GET /api/admin/inventory/out-of-stock
+ */
+export async function listOutOfStockProducts(req: Request, res: Response) {
+  try {
+    const products = await db
+      .selectFrom('products')
+      .innerJoin('categories', 'products.category_id', 'categories.id')
+      .select([
+        'products.id',
+        'products.sku',
+        'products.name',
+        'products.manufacturer',
+        'products.stock_quantity',
+        'products.low_stock_threshold',
+        'products.base_price',
+        'products.gst_rate',
+        'categories.name as category_name',
+      ])
+      .where('products.is_active', '=', true)
+      .where('products.stock_quantity', '=', 0)
+      .orderBy('products.name', 'asc')
+      .execute();
+
+    res.json({
+      products,
+      count: products.length,
+    });
+  } catch (error) {
+    console.error('Error listing out-of-stock products:', error);
+    res.status(500).json({ error: 'Failed to list out-of-stock products' });
+  }
+}
