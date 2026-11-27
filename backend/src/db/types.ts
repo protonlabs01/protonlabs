@@ -52,11 +52,11 @@ export interface CustomersTable {
 }
 
 export interface BillingAddress {
-  street: string;
+  line1: string;
+  line2: string | null;
   city: string;
   state: string;
-  postal_code: string;
-  country: string;
+  pincode: string;
 }
 
 export type Customer = Selectable<CustomersTable>;

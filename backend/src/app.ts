@@ -1,15 +1,41 @@
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
+import session from 'express-session';
 import { checkDatabaseConnection } from './db/connection.js';
+import authRoutes from './routes/auth.routes.js';
 
 export const app = express();
 
+declare module 'express-session' {
+  interface SessionData {
+    userId: number;
+    email: string;
+    role: string;
+  }
+}
+
 // Middleware
 app.use(helmet());
-app.use(cors());
+app.use(cors({
+  origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+  credentials: true,
+}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET || 'dev-session-secret-change-in-production',
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      secure: process.env.NODE_ENV === 'production',
+      httpOnly: true,
+      maxAge: 60 * 60 * 1000,
+    },
+  })
+);
 
 // Health check endpoint
 app.get('/health', async (_req, res) => {
@@ -30,7 +56,8 @@ app.get('/health', async (_req, res) => {
   }
 });
 
-// API routes will be added here
+// API routes
+app.use('/api/auth', authRoutes);
 
 // 404 handler
 app.use((_req, res) => {
