@@ -15,6 +15,8 @@ export interface Product {
   category_id: number;
   category_name: string;
   stock_quantity: number;
+  low_stock_threshold: number;
+  is_active: boolean;
   in_stock: boolean;
   low_stock: boolean;
   image_url?: string;
@@ -26,6 +28,7 @@ export interface Category {
   name: string;
   slug: string;
   parent_id: number | null;
+  display_order?: number;
   subcategories?: Category[];
 }
 

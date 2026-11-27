@@ -8,6 +8,9 @@ import { Dashboard } from './pages/Dashboard';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { ProductsPage } from './pages/ProductsPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
+import { ProductListPage } from './pages/admin/ProductListPage';
+import { ProductFormPage } from './pages/admin/ProductFormPage';
+import { CategoryManagementPage } from './pages/admin/CategoryManagementPage';
 
 function App() {
   return (
@@ -33,6 +36,38 @@ function App() {
             element={
               <ProtectedRoute requireRole="admin">
                 <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/products"
+            element={
+              <ProtectedRoute requireRole="admin">
+                <ProductListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/products/new"
+            element={
+              <ProtectedRoute requireRole="admin">
+                <ProductFormPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/products/:id/edit"
+            element={
+              <ProtectedRoute requireRole="admin">
+                <ProductFormPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/categories"
+            element={
+              <ProtectedRoute requireRole="admin">
+                <CategoryManagementPage />
               </ProtectedRoute>
             }
           />
