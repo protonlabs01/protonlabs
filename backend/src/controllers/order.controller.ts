@@ -1,0 +1,346 @@
+import { Request, Response } from 'express';
+import Razorpay from 'razorpay';
+import crypto from 'crypto';
+import { db } from '../db/connection.js';
+import { sql } from 'kysely';
+import { calculateCartTotals } from '../utils/gst.js';
+
+// Initialize Razorpay
+const razorpay = new Razorpay({
+  key_id: process.env.RAZORPAY_KEY_ID || '',
+  key_secret: process.env.RAZORPAY_KEY_SECRET || '',
+});
+
+/**
+ * POST /api/orders
+ * Create order from cart with Razorpay payment
+ */
+export async function createOrder(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId;
+
+    if (!userId) {
+      return res.status(401).json({
+        error: { code: 'UNAUTHORIZED', message: 'Not authenticated' },
+      });
+    }
+
+    const { shipping_address } = req.body;
+
+    if (!shipping_address) {
+      return res.status(400).json({
+        error: { code: 'VALIDATION_ERROR', message: 'Shipping address is required' },
+      });
+    }
+
+    // Get user and customer info
+    const user = await db
+      .selectFrom('users')
+      .leftJoin('customers', 'users.customer_id', 'customers.id')
+      .where('users.id', '=', userId)
+      .select([
+        'users.customer_id',
+        'customers.billing_address',
+      ])
+      .executeTakeFirst();
+
+    if (!user || !user.customer_id) {
+      return res.status(400).json({
+        error: { code: 'BAD_REQUEST', message: 'Customer not found' },
+      });
+    }
+
+    const customerState = (user.billing_address as any).state;
+
+    // Get cart items
+    const cartItems = await db
+      .selectFrom('cart_items')
+      .innerJoin('products', 'cart_items.product_id', 'products.id')
+      .where('cart_items.user_id', '=', userId)
+      .where('products.is_active', '=', true)
+      .select([
+        'cart_items.id as cart_item_id',
+        'cart_items.product_id',
+        'cart_items.quantity',
+        'products.sku',
+        'products.name',
+        'products.base_price',
+        'products.gst_rate',
+        'products.hsn_code',
+        'products.pack_size',
+        'products.stock_quantity',
+      ])
+      .execute();
+
+    if (cartItems.length === 0) {
+      return res.status(400).json({
+        error: { code: 'EMPTY_CART', message: 'Cart is empty' },
+      });
+    }
+
+    // Check stock availability
+    for (const item of cartItems) {
+      if (item.quantity > item.stock_quantity) {
+        return res.status(400).json({
+          error: {
+            code: 'INSUFFICIENT_STOCK',
+            message: `Insufficient stock for ${item.name}. Only ${item.stock_quantity} available.`,
+          },
+        });
+      }
+    }
+
+    // Calculate totals
+    const totals = calculateCartTotals(
+      cartItems.map((item) => ({
+        quantity: item.quantity,
+        basePrice: Number(item.base_price),
+        gstRate: Number(item.gst_rate),
+      })),
+      customerState
+    );
+
+    // Generate order number
+    const orderNumber = `ORD-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+
+    // Create Razorpay order
+    const razorpayOrder = await razorpay.orders.create({
+      amount: Math.round(totals.total * 100), // Amount in paise
+      currency: 'INR',
+      receipt: orderNumber,
+      notes: {
+        customer_id: user.customer_id.toString(),
+        user_id: userId.toString(),
+      },
+    });
+
+    // Create order in database
+    const order = await db
+      .insertInto('orders')
+      .values({
+        order_number: orderNumber,
+        customer_id: user.customer_id,
+        user_id: userId,
+        shipping_address,
+        payment_type: 'razorpay',
+        payment_status: 'pending',
+        razorpay_order_id: razorpayOrder.id,
+        subtotal: totals.subtotal,
+        gst_amount: totals.gst.total,
+        shipping_charge: totals.shipping,
+        total: totals.total,
+        status: 'pending',
+      })
+      .returningAll()
+      .executeTakeFirst();
+
+    // Create order items
+    for (const item of cartItems) {
+      const itemTotal = item.quantity * Number(item.base_price);
+      const itemGst = (itemTotal * Number(item.gst_rate)) / 100;
+
+      await db
+        .insertInto('order_items')
+        .values({
+          order_id: order!.id,
+          product_id: item.product_id,
+          product_name: item.name,
+          sku: item.sku,
+          hsn_code: item.hsn_code,
+          pack_size: item.pack_size,
+          quantity: item.quantity,
+          unit_price: Number(item.base_price),
+          gst_rate: Number(item.gst_rate),
+          line_total: itemTotal + itemGst,
+        })
+        .execute();
+    }
+
+    return res.status(201).json({
+      order_id: order!.id,
+      order_number: orderNumber,
+      razorpay_order_id: razorpayOrder.id,
+      amount: totals.total,
+      currency: 'INR',
+    });
+  } catch (error) {
+    console.error('Create order error:', error);
+    return res.status(500).json({
+      error: { code: 'INTERNAL_ERROR', message: 'Failed to create order' },
+    });
+  }
+}
+
+/**
+ * POST /api/orders/verify-payment
+ * Verify Razorpay payment signature and confirm order
+ */
+export async function verifyPayment(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId;
+
+    if (!userId) {
+      return res.status(401).json({
+        error: { code: 'UNAUTHORIZED', message: 'Not authenticated' },
+      });
+    }
+
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, order_id } = req.body;
+
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature || !order_id) {
+      return res.status(400).json({
+        error: { code: 'VALIDATION_ERROR', message: 'Missing payment details' },
+      });
+    }
+
+    // Verify signature
+    const generatedSignature = crypto
+      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET || '')
+      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+      .digest('hex');
+
+    if (generatedSignature !== razorpay_signature) {
+      // Update order as failed
+      await db
+        .updateTable('orders')
+        .set({
+          payment_status: 'failed',
+          status: 'cancelled',
+          updated_at: sql`now()`,
+        })
+        .where('id', '=', order_id)
+        .execute();
+
+      return res.status(400).json({
+        error: { code: 'PAYMENT_VERIFICATION_FAILED', message: 'Payment verification failed' },
+      });
+    }
+
+    // Update order
+    const order = await db
+      .updateTable('orders')
+      .set({
+        razorpay_payment_id,
+        payment_status: 'paid',
+        status: 'confirmed',
+        updated_at: sql`now()`,
+      })
+      .where('id', '=', order_id)
+      .where('user_id', '=', userId)
+      .returningAll()
+      .executeTakeFirst();
+
+    if (!order) {
+      return res.status(404).json({
+        error: { code: 'NOT_FOUND', message: 'Order not found' },
+      });
+    }
+
+    // Get order items to reduce stock
+    const orderItems = await db
+      .selectFrom('order_items')
+      .where('order_id', '=', order_id)
+      .select(['product_id', 'quantity'])
+      .execute();
+
+    // Reduce stock quantities
+    for (const item of orderItems) {
+      await db
+        .updateTable('products')
+        .set({
+          stock_quantity: sql`stock_quantity - ${item.quantity}`,
+          updated_at: sql`now()`,
+        })
+        .where('id', '=', item.product_id)
+        .execute();
+    }
+
+    // Clear cart
+    await db.deleteFrom('cart_items').where('user_id', '=', userId).execute();
+
+    return res.json({
+      success: true,
+      order_number: order.order_number,
+      message: 'Payment successful. Order confirmed.',
+    });
+  } catch (error) {
+    console.error('Verify payment error:', error);
+    return res.status(500).json({
+      error: { code: 'INTERNAL_ERROR', message: 'Failed to verify payment' },
+    });
+  }
+}
+
+/**
+ * GET /api/orders
+ * Get customer's orders
+ */
+export async function getOrders(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId;
+
+    if (!userId) {
+      return res.status(401).json({
+        error: { code: 'UNAUTHORIZED', message: 'Not authenticated' },
+      });
+    }
+
+    const orders = await db
+      .selectFrom('orders')
+      .where('user_id', '=', userId)
+      .selectAll()
+      .orderBy('created_at', 'desc')
+      .execute();
+
+    return res.json({ orders });
+  } catch (error) {
+    console.error('Get orders error:', error);
+    return res.status(500).json({
+      error: { code: 'INTERNAL_ERROR', message: 'Failed to fetch orders' },
+    });
+  }
+}
+
+/**
+ * GET /api/orders/:id
+ * Get order details with items
+ */
+export async function getOrderDetails(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId;
+
+    if (!userId) {
+      return res.status(401).json({
+        error: { code: 'UNAUTHORIZED', message: 'Not authenticated' },
+      });
+    }
+
+    const { id } = req.params;
+
+    const order = await db
+      .selectFrom('orders')
+      .where('id', '=', parseInt(id))
+      .where('user_id', '=', userId)
+      .selectAll()
+      .executeTakeFirst();
+
+    if (!order) {
+      return res.status(404).json({
+        error: { code: 'NOT_FOUND', message: 'Order not found' },
+      });
+    }
+
+    const items = await db
+      .selectFrom('order_items')
+      .where('order_id', '=', parseInt(id))
+      .selectAll()
+      .execute();
+
+    return res.json({ order, items });
+  } catch (error) {
+    console.error('Get order details error:', error);
+    return res.status(500).json({
+      error: { code: 'INTERNAL_ERROR', message: 'Failed to fetch order details' },
+    });
+  }
+}
