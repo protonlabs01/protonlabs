@@ -4,6 +4,8 @@ import helmet from 'helmet';
 import session from 'express-session';
 import { checkDatabaseConnection } from './db/connection.js';
 import authRoutes from './routes/auth.routes.js';
+import productRoutes from './routes/product.routes.js';
+import categoryRoutes from './routes/category.routes.js';
 
 export const app = express();
 
@@ -58,6 +60,8 @@ app.get('/health', async (_req, res) => {
 
 // API routes
 app.use('/api/auth', authRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/categories', categoryRoutes);
 
 // 404 handler
 app.use((_req, res) => {

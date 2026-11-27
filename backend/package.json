@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "migrate:latest": "tsx src/db/migrate.ts",
     "migrate:rollback": "tsx src/db/rollback.ts",
-    "seed:admin": "tsx src/scripts/seed-admin.ts"
+    "seed:admin": "tsx src/scripts/seed-admin.ts",
+    "seed:products": "tsx src/scripts/seed-products.ts"
   },
   "dependencies": {
     "@types/express-session": "^1.19.0",
