@@ -10,6 +10,7 @@ export interface Database {
   products: ProductsTable;
   cart_items: CartItemsTable;
   inventory_receipts: InventoryReceiptsTable;
+  stock_adjustments: StockAdjustmentsTable;
   quotes: QuotesTable;
   quote_items: QuoteItemsTable;
   orders: OrdersTable;
@@ -157,6 +158,20 @@ export interface InventoryReceiptsTable {
 
 export type InventoryReceipt = Selectable<InventoryReceiptsTable>;
 export type NewInventoryReceipt = Insertable<InventoryReceiptsTable>;
+
+// Stock Adjustments
+export interface StockAdjustmentsTable {
+  id: Generated<number>;
+  product_id: number;
+  quantity_change: number;
+  reason: string;
+  notes: string | null;
+  created_by: number;
+  created_at: ColumnType<Date, string | undefined, never>;
+}
+
+export type StockAdjustment = Selectable<StockAdjustmentsTable>;
+export type NewStockAdjustment = Insertable<StockAdjustmentsTable>;
 
 // Quotes
 export interface QuotesTable {

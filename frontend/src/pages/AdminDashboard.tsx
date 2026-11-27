@@ -108,6 +108,30 @@ export function AdminDashboard() {
             <h3 className="text-lg font-semibold text-gray-900 mb-2">Customer Management</h3>
             <p className="text-gray-600">Manage customer accounts and credit approvals</p>
           </Link>
+
+          <Link
+            to="/admin/inventory/receive"
+            className="bg-white shadow-sm rounded-lg p-6 hover:shadow-md transition-shadow"
+          >
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">Receive Inventory</h3>
+            <p className="text-gray-600">Record incoming stock from suppliers</p>
+          </Link>
+
+          <Link
+            to="/admin/inventory/receipts"
+            className="bg-white shadow-sm rounded-lg p-6 hover:shadow-md transition-shadow"
+          >
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">Inventory Receipts</h3>
+            <p className="text-gray-600">View inventory receipt history</p>
+          </Link>
+
+          <Link
+            to="/admin/inventory/adjustments"
+            className="bg-white shadow-sm rounded-lg p-6 hover:shadow-md transition-shadow"
+          >
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">Stock Adjustments</h3>
+            <p className="text-gray-600">Adjust stock levels and view adjustment history</p>
+          </Link>
         </div>
       </div>
     </div>

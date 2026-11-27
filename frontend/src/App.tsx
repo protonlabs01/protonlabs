@@ -23,6 +23,9 @@ import { AdminOrderDetailPage } from './pages/admin/AdminOrderDetailPage';
 import { AdminCustomersPage } from './pages/admin/AdminCustomersPage';
 import { AdminCustomerDetailPage } from './pages/admin/AdminCustomerDetailPage';
 import { AdminCreditReviewPage } from './pages/admin/AdminCreditReviewPage';
+import { AdminInventoryReceivePage } from './pages/admin/AdminInventoryReceivePage';
+import { AdminInventoryReceiptsPage } from './pages/admin/AdminInventoryReceiptsPage';
+import { AdminStockAdjustmentPage } from './pages/admin/AdminStockAdjustmentPage';
 
 function App() {
   return (
@@ -155,6 +158,30 @@ function App() {
             element={
               <ProtectedRoute requireRole="admin">
                 <AdminCreditReviewPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/inventory/receive"
+            element={
+              <ProtectedRoute requireRole="admin">
+                <AdminInventoryReceivePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/inventory/receipts"
+            element={
+              <ProtectedRoute requireRole="admin">
+                <AdminInventoryReceiptsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/inventory/adjustments"
+            element={
+              <ProtectedRoute requireRole="admin">
+                <AdminStockAdjustmentPage />
               </ProtectedRoute>
             }
           />
