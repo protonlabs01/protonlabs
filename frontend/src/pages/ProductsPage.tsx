@@ -4,6 +4,7 @@ import { productService, Product, Category } from '../services/product.service';
 import { ProductCard } from '../components/ProductCard';
 import { Pagination } from '../components/Pagination';
 import { CartIcon } from '../components/CartIcon';
+import { SearchBar } from '../components/SearchBar';
 import { useAuth } from '../contexts/AuthContext';
 
 export function ProductsPage() {
@@ -70,18 +71,19 @@ export function ProductsPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white shadow-sm">
+      <header className="bg-white shadow-sm sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center">
-            <Link to="/" className="text-2xl font-bold text-blue-600">
+          <div className="flex items-center gap-4">
+            <Link to="/" className="text-2xl font-bold text-blue-600 whitespace-nowrap">
               ProtonLabs
             </Link>
-            <div className="flex items-center space-x-4">
+            <SearchBar />
+            <div className="flex items-center gap-4 ml-auto">
               {user?.role === 'customer' && <CartIcon />}
-              <Link to="/dashboard" className="text-gray-700 hover:text-blue-600">
+              <Link to="/dashboard" className="text-gray-700 hover:text-blue-600 whitespace-nowrap">
                 Dashboard
               </Link>
-              <Link to="/login" className="text-gray-700 hover:text-blue-600">
+              <Link to="/login" className="text-gray-700 hover:text-blue-600 whitespace-nowrap">
                 Login
               </Link>
             </div>

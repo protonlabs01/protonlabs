@@ -44,13 +44,55 @@ export interface ProductListResponse {
   };
 }
 
+export interface SearchSuggestion {
+  id: number;
+  name: string;
+  sku: string;
+  manufacturer: string;
+  price: number;
+  price_with_gst: number;
+  image_url?: string;
+  in_stock: boolean;
+}
+
+export interface SearchFilters {
+  search?: string;
+  category_id?: number;
+  manufacturer?: string;
+  in_stock?: boolean;
+  sort?: 'relevance' | 'price_asc' | 'price_desc' | 'name_asc';
+}
+
 export const productService = {
-  async listProducts(page = 1, limit = 20, categoryId?: number): Promise<ProductListResponse> {
+  async listProducts(
+    page = 1,
+    limit = 20,
+    filters?: SearchFilters
+  ): Promise<ProductListResponse> {
     const params = new URLSearchParams({ page: String(page), limit: String(limit) });
-    if (categoryId) {
-      params.append('categoryId', String(categoryId));
+
+    if (filters?.search) {
+      params.append('search', filters.search);
     }
+    if (filters?.category_id) {
+      params.append('categoryId', String(filters.category_id));
+    }
+    if (filters?.manufacturer) {
+      params.append('manufacturer', filters.manufacturer);
+    }
+    if (filters?.in_stock !== undefined) {
+      params.append('in_stock', String(filters.in_stock));
+    }
+    if (filters?.sort) {
+      params.append('sort', filters.sort);
+    }
+
     const response = await api.get(`/products?${params}`);
+    return response.data;
+  },
+
+  async searchAutocomplete(query: string): Promise<{ suggestions: SearchSuggestion[] }> {
+    const response = await api.get(`/products/autocomplete?q=${encodeURIComponent(query)}`);
     return response.data;
   },
 
