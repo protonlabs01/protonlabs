@@ -10,6 +10,7 @@ import cartRoutes from './routes/cart.routes.js';
 import orderRoutes from './routes/order.routes.js';
 import accountRoutes from './routes/account.routes.js';
 import favoriteRoutes from './routes/favorite.routes.js';
+import uploadRoutes from './routes/upload.routes.js';
 import adminProductRoutes from './routes/admin/product.routes.js';
 import adminOrderRoutes from './routes/admin/order.routes.js';
 import adminCustomerRoutes from './routes/admin/customer.routes.js';
@@ -74,6 +75,10 @@ app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/account', accountRoutes);
 app.use('/api/favorites', favoriteRoutes);
+app.use('/api/upload', uploadRoutes);
+
+// Serve uploaded files
+app.use('/uploads', express.static('uploads'));
 app.use('/api/admin/products', adminProductRoutes);
 app.use('/api/admin/orders', adminOrderRoutes);
 app.use('/api/admin/customers', adminCustomerRoutes);

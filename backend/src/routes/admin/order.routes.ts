@@ -6,6 +6,7 @@ import {
   cancelOrder,
   getCreditReviewOrders,
   approveCreditOrder,
+  confirmBankTransfer,
 } from '../../controllers/admin/order.controller.js';
 
 const router = Router();
@@ -17,5 +18,6 @@ router.get('/:id', getOrderDetails);
 router.patch('/:id/status', updateOrderStatus);
 router.post('/:id/cancel', cancelOrder);
 router.post('/:id/approve-credit', approveCreditOrder);
+router.post('/:id/confirm-bank-transfer', confirmBankTransfer);
 
 export default router;

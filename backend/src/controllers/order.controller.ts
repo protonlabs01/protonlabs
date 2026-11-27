@@ -25,7 +25,7 @@ export async function createOrder(req: Request, res: Response) {
       });
     }
 
-    const { shipping_address, payment_type = 'razorpay' } = req.body;
+    const { shipping_address, payment_type = 'razorpay', bank_transfer_proof_url } = req.body;
 
     if (!shipping_address) {
       return res.status(400).json({
@@ -33,9 +33,16 @@ export async function createOrder(req: Request, res: Response) {
       });
     }
 
-    if (!['razorpay', 'credit'].includes(payment_type)) {
+    if (!['razorpay', 'credit', 'bank_transfer'].includes(payment_type)) {
       return res.status(400).json({
         error: { code: 'VALIDATION_ERROR', message: 'Invalid payment type' },
+      });
+    }
+
+    // Validate bank transfer has proof URL
+    if (payment_type === 'bank_transfer' && !bank_transfer_proof_url) {
+      return res.status(400).json({
+        error: { code: 'VALIDATION_ERROR', message: 'Payment proof is required for bank transfer' },
       });
     }
 
@@ -169,6 +176,7 @@ export async function createOrder(req: Request, res: Response) {
         payment_type,
         payment_status: payment_type === 'credit' ? 'pending' : 'pending',
         razorpay_order_id: razorpayOrderId,
+        bank_transfer_proof_url: payment_type === 'bank_transfer' ? bank_transfer_proof_url : null,
         subtotal: totals.subtotal,
         gst_amount: totals.gst.total,
         shipping_charge: totals.shipping,
@@ -249,6 +257,24 @@ export async function createOrder(req: Request, res: Response) {
           message: 'Order placed but requires credit approval. Your order exceeds available credit and is pending admin review.',
         });
       }
+    }
+
+    // For bank transfer orders
+    if (payment_type === 'bank_transfer') {
+      // Clear cart
+      await db
+        .deleteFrom('cart_items')
+        .where('user_id', '=', userId)
+        .execute();
+
+      return res.status(201).json({
+        order_id: order!.id,
+        order_number: orderNumber,
+        payment_type: 'bank_transfer',
+        total: totals.total,
+        status: 'pending',
+        message: 'Order placed successfully. Payment verification is pending.',
+      });
     }
 
     // For Razorpay orders

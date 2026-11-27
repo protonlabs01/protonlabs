@@ -15,7 +15,9 @@ export function CheckoutPage() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [creditInfo, setCreditInfo] = useState<CreditInfo | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState<'razorpay' | 'credit'>('razorpay');
+  const [paymentMethod, setPaymentMethod] = useState<'razorpay' | 'credit' | 'bank_transfer'>('razorpay');
+  const [paymentProofFile, setPaymentProofFile] = useState<File | null>(null);
+  const [uploadingProof, setUploadingProof] = useState(false);
   const [shippingAddress, setShippingAddress] = useState<ShippingAddress>({
     contact_name: '',
     phone: '',
@@ -69,11 +71,66 @@ export function CheckoutPage() {
     setLoading(true);
 
     try {
+      let bankTransferProofUrl = null;
+
+      // For bank transfer, upload payment proof first
+      if (paymentMethod === 'bank_transfer') {
+        if (!paymentProofFile) {
+          alert('Please upload payment proof');
+          setLoading(false);
+          return;
+        }
+
+        setUploadingProof(true);
+        try {
+          // Convert file to base64
+          const base64 = await fileToBase64(paymentProofFile);
+
+          // Upload to backend
+          const response = await fetch('http://localhost:3000/api/upload/payment-proof', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            credentials: 'include',
+            body: JSON.stringify({
+              file: base64,
+              filename: paymentProofFile.name,
+              mimeType: paymentProofFile.type,
+            }),
+          });
+
+          if (!response.ok) {
+            throw new Error('Upload failed');
+          }
+
+          const uploadData = await response.json();
+          bankTransferProofUrl = `http://localhost:3000${uploadData.url}`;
+        } catch (error) {
+          console.error('Upload error:', error);
+          alert('Failed to upload payment proof. Please try again.');
+          setLoading(false);
+          setUploadingProof(false);
+          return;
+        }
+        setUploadingProof(false);
+      }
+
       // Create order on backend
-      const orderData = await orderService.createOrder(shippingAddress, paymentMethod);
+      const orderData = await orderService.createOrder(
+        shippingAddress,
+        paymentMethod,
+        bankTransferProofUrl
+      );
 
       // For credit orders, navigate directly to confirmation
       if (paymentMethod === 'credit') {
+        navigate(`/order-confirmation/${orderData.order_number}`);
+        return;
+      }
+
+      // For bank transfer, navigate directly to confirmation
+      if (paymentMethod === 'bank_transfer') {
         navigate(`/order-confirmation/${orderData.order_number}`);
         return;
       }
@@ -248,27 +305,27 @@ export function CheckoutPage() {
                 </div>
 
                 {/* Payment Method Selection */}
-                {creditInfo && creditInfo.has_credit && (
-                  <div className="pt-6 border-t">
-                    <h3 className="text-lg font-medium text-gray-900 mb-4">Payment Method</h3>
-                    <div className="space-y-3">
-                      <label className="flex items-start p-4 border rounded-lg cursor-pointer hover:bg-gray-50">
-                        <input
-                          type="radio"
-                          name="payment_method"
-                          value="razorpay"
-                          checked={paymentMethod === 'razorpay'}
-                          onChange={(e) => setPaymentMethod(e.target.value as 'razorpay')}
-                          className="mt-1 mr-3"
-                        />
-                        <div className="flex-1">
-                          <div className="font-medium text-gray-900">Pay Now (Razorpay)</div>
-                          <div className="text-sm text-gray-600">
-                            Pay using UPI, Cards, Net Banking
-                          </div>
+                <div className="pt-6 border-t">
+                  <h3 className="text-lg font-medium text-gray-900 mb-4">Payment Method</h3>
+                  <div className="space-y-3">
+                    <label className="flex items-start p-4 border rounded-lg cursor-pointer hover:bg-gray-50">
+                      <input
+                        type="radio"
+                        name="payment_method"
+                        value="razorpay"
+                        checked={paymentMethod === 'razorpay'}
+                        onChange={(e) => setPaymentMethod(e.target.value as 'razorpay')}
+                        className="mt-1 mr-3"
+                      />
+                      <div className="flex-1">
+                        <div className="font-medium text-gray-900">Pay Now (Razorpay)</div>
+                        <div className="text-sm text-gray-600">
+                          Pay using UPI, Cards, Net Banking
                         </div>
-                      </label>
+                      </div>
+                    </label>
 
+                    {creditInfo && creditInfo.has_credit && (
                       <label className="flex items-start p-4 border rounded-lg cursor-pointer hover:bg-gray-50">
                         <input
                           type="radio"
@@ -291,25 +348,98 @@ export function CheckoutPage() {
                           )}
                         </div>
                       </label>
-                    </div>
+                    )}
+
+                    <label className="flex items-start p-4 border rounded-lg cursor-pointer hover:bg-gray-50">
+                      <input
+                        type="radio"
+                        name="payment_method"
+                        value="bank_transfer"
+                        checked={paymentMethod === 'bank_transfer'}
+                        onChange={(e) => setPaymentMethod(e.target.value as 'bank_transfer')}
+                        className="mt-1 mr-3"
+                      />
+                      <div className="flex-1">
+                        <div className="font-medium text-gray-900">Bank Transfer / NEFT / RTGS</div>
+                        <div className="text-sm text-gray-600">
+                          Transfer to our bank account and upload payment proof
+                        </div>
+                      </div>
+                    </label>
+
+                    {/* Bank Details and Upload for Bank Transfer */}
+                    {paymentMethod === 'bank_transfer' && (
+                      <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                        <h4 className="font-medium text-gray-900 mb-3">Bank Account Details</h4>
+                        <div className="space-y-2 text-sm mb-4">
+                          <div>
+                            <span className="font-medium">Account Name:</span> ProtonLabs Private Limited
+                          </div>
+                          <div>
+                            <span className="font-medium">Account Number:</span> 1234567890123456
+                          </div>
+                          <div>
+                            <span className="font-medium">IFSC Code:</span> HDFC0001234
+                          </div>
+                          <div>
+                            <span className="font-medium">Bank:</span> HDFC Bank, MG Road Branch
+                          </div>
+                          <div>
+                            <span className="font-medium">Amount to Transfer:</span> ₹{cart.totals.total.toFixed(2)}
+                          </div>
+                        </div>
+
+                        <div className="mt-4">
+                          <label className="block text-sm font-medium text-gray-900 mb-2">
+                            Upload Payment Proof (Screenshot/Receipt) *
+                          </label>
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/jpg,application/pdf"
+                            onChange={(e) => setPaymentProofFile(e.target.files?.[0] || null)}
+                            className="block w-full text-sm text-gray-500
+                              file:mr-4 file:py-2 file:px-4
+                              file:rounded-lg file:border-0
+                              file:text-sm file:font-medium
+                              file:bg-blue-50 file:text-blue-700
+                              hover:file:bg-blue-100"
+                            required={paymentMethod === 'bank_transfer'}
+                          />
+                          {paymentProofFile && (
+                            <p className="mt-2 text-sm text-green-600">
+                              ✓ {paymentProofFile.name} selected
+                            </p>
+                          )}
+                          <p className="mt-1 text-xs text-gray-500">
+                            Accepted formats: JPG, PNG, PDF (Max 5MB)
+                          </p>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                )}
+                </div>
 
                 <div className="pt-6">
                   <button
                     type="submit"
                     disabled={
                       loading ||
+                      uploadingProof ||
                       (paymentMethod === 'credit' &&
                         creditInfo &&
-                        cart.totals.total > creditInfo.available_credit)
+                        cart.totals.total > creditInfo.available_credit) ||
+                      (paymentMethod === 'bank_transfer' && !paymentProofFile)
                     }
                     className="w-full px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-50"
                   >
-                    {loading
+                    {uploadingProof
+                      ? 'Uploading Payment Proof...'
+                      : loading
                       ? 'Processing...'
                       : paymentMethod === 'credit'
                       ? 'Place Order on Credit'
+                      : paymentMethod === 'bank_transfer'
+                      ? 'Submit Order with Payment Proof'
                       : 'Proceed to Payment'}
                   </button>
                 </div>
@@ -383,4 +513,19 @@ export function CheckoutPage() {
       </div>
     </div>
   );
+}
+
+// Helper function to convert file to base64
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => {
+      const result = reader.result as string;
+      // Remove data URL prefix (e.g., "data:image/jpeg;base64,")
+      const base64 = result.split(',')[1];
+      resolve(base64);
+    };
+    reader.onerror = error => reject(error);
+  });
 }

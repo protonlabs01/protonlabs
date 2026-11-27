@@ -13,10 +13,31 @@ export function AdminOrderDetailPage() {
   const [trackingNumber, setTrackingNumber] = useState('');
   const [cancelReason, setCancelReason] = useState('');
   const [showCancelModal, setShowCancelModal] = useState(false);
+  const [confirmingBankTransfer, setConfirmingBankTransfer] = useState(false);
 
   useEffect(() => {
     loadOrder();
   }, [id]);
+
+  const handleConfirmBankTransfer = async () => {
+    if (!order) return;
+
+    if (!confirm('Confirm that payment has been received and verified?')) {
+      return;
+    }
+
+    setConfirmingBankTransfer(true);
+    try {
+      await adminService.confirmBankTransfer(order.id);
+      alert('Bank transfer confirmed! Order status updated to confirmed.');
+      loadOrder();
+    } catch (error: any) {
+      console.error('Failed to confirm bank transfer:', error);
+      alert(error.response?.data?.error?.message || 'Failed to confirm bank transfer');
+    } finally {
+      setConfirmingBankTransfer(false);
+    }
+  };
 
   const loadOrder = async () => {
     if (!id) return;
@@ -154,7 +175,57 @@ export function AdminOrderDetailPage() {
               </div>
             </div>
           </div>
+
+          {/* Payment Information */}
+          <div className="mt-6 pt-6 border-t">
+            <h3 className="font-semibold text-gray-900 mb-2">Payment Information</h3>
+            <div className="space-y-2 text-gray-600">
+              <p>
+                <span className="font-medium">Payment Type:</span>{' '}
+                {order.payment_type === 'razorpay' && 'Online Payment (Razorpay)'}
+                {order.payment_type === 'credit' && 'Credit Account'}
+                {order.payment_type === 'bank_transfer' && 'Bank Transfer'}
+              </p>
+              <p>
+                <span className="font-medium">Payment Status:</span>{' '}
+                <span
+                  className={`px-2 py-1 rounded text-xs font-semibold ${
+                    order.payment_status === 'paid'
+                      ? 'bg-green-100 text-green-800'
+                      : order.payment_status === 'failed'
+                      ? 'bg-red-100 text-red-800'
+                      : 'bg-yellow-100 text-yellow-800'
+                  }`}
+                >
+                  {order.payment_status}
+                </span>
+              </p>
+            </div>
+          </div>
         </div>
+
+        {/* Bank Transfer Payment Proof */}
+        {order.payment_type === 'bank_transfer' && order.bank_transfer_proof_url && (
+          <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
+            <h2 className="text-xl font-semibold text-gray-900 mb-4">Payment Proof</h2>
+            <div className="mb-4">
+              <img
+                src={order.bank_transfer_proof_url}
+                alt="Payment Proof"
+                className="max-w-md border rounded"
+              />
+            </div>
+            {order.status === 'pending' && order.payment_status === 'pending' && (
+              <button
+                onClick={handleConfirmBankTransfer}
+                disabled={confirmingBankTransfer}
+                className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed font-medium"
+              >
+                {confirmingBankTransfer ? 'Confirming...' : 'Confirm Payment Received'}
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Status Update */}
         {canUpdateStatus && (

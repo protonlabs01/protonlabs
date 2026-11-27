@@ -219,4 +219,9 @@ export const adminService = {
     });
     return response.data;
   },
+
+  async confirmBankTransfer(orderId: number): Promise<{ message: string }> {
+    const response = await api.post(`/admin/orders/${orderId}/confirm-bank-transfer`);
+    return response.data;
+  },
 };

@@ -66,9 +66,14 @@ export interface OrderItem {
 export const orderService = {
   async createOrder(
     shipping_address: ShippingAddress,
-    payment_type: 'razorpay' | 'credit' = 'razorpay'
+    payment_type: 'razorpay' | 'credit' | 'bank_transfer' = 'razorpay',
+    bank_transfer_proof_url?: string | null
   ): Promise<CreateOrderResponse> {
-    const response = await api.post('/orders', { shipping_address, payment_type });
+    const response = await api.post('/orders', {
+      shipping_address,
+      payment_type,
+      bank_transfer_proof_url,
+    });
     return response.data;
   },
 

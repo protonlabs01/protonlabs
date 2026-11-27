@@ -451,3 +451,69 @@ export async function approveCreditOrder(req: Request, res: Response) {
     });
   }
 }
+
+/**
+ * POST /api/admin/orders/:id/confirm-bank-transfer
+ * Confirm bank transfer payment
+ */
+export async function confirmBankTransfer(req: Request, res: Response) {
+  try {
+    const { id } = req.params;
+
+    // Get order
+    const order = await db
+      .selectFrom('orders')
+      .selectAll()
+      .where('id', '=', parseInt(id))
+      .where('payment_type', '=', 'bank_transfer')
+      .where('status', '=', 'pending')
+      .executeTakeFirst();
+
+    if (!order) {
+      return res.status(404).json({
+        error: { code: 'NOT_FOUND', message: 'Bank transfer order not found or already confirmed' },
+      });
+    }
+
+    // Start transaction to update order and reduce stock
+    await db.transaction().execute(async (trx) => {
+      // Update order status
+      await trx
+        .updateTable('orders')
+        .set({
+          status: 'confirmed',
+          payment_status: 'paid',
+          updated_at: sql`now()`,
+        })
+        .where('id', '=', parseInt(id))
+        .execute();
+
+      // Reduce stock for all items
+      const items = await trx
+        .selectFrom('order_items')
+        .selectAll()
+        .where('order_id', '=', parseInt(id))
+        .execute();
+
+      for (const item of items) {
+        await trx
+          .updateTable('products')
+          .set({
+            stock_quantity: sql`stock_quantity - ${item.quantity}`,
+            updated_at: sql`now()`,
+          })
+          .where('id', '=', item.product_id)
+          .execute();
+      }
+    });
+
+    res.json({
+      message: 'Bank transfer payment confirmed successfully',
+    });
+  } catch (error) {
+    console.error('Confirm bank transfer error:', error);
+    return res.status(500).json({
+      error: { code: 'INTERNAL_ERROR', message: 'Failed to confirm bank transfer' },
+    });
+  }
+}
