@@ -175,7 +175,7 @@ All products include:
 - [x] Frontend: Product detail page (full info, add to cart placeholder)
 - [x] Product card component follows design spec (Tailwind CSS)
 - [x] Pagination controls on product listing
-- [ ] Tests for product and category API endpoints (Task #14 pending)
+- [x] Tests for product and category API endpoints ✅ COMPLETE
 
 ## Technical Implementation
 
@@ -239,15 +239,41 @@ All products include:
 
 ## Testing Done
 
-### Backend API Testing
-✅ GET /api/products - Returns 20 products with pagination  
-✅ GET /api/products?limit=5 - Respects limit parameter  
-✅ GET /api/products?category=4 - Filters by category  
-✅ GET /api/categories - Returns 5 categories  
-✅ Price calculations correct (base + GST)  
-✅ Stock indicators working  
+### Automated Backend Tests (35 tests passing)
 
-### Frontend Manual Testing
+**Product API Tests (13 tests):**
+- ✅ Paginated product listing returns correct structure
+- ✅ Page parameter controls pagination correctly
+- ✅ Limit parameter restricts result count
+- ✅ Category filtering returns filtered products
+- ✅ Calculated fields included (price_with_gst, in_stock, low_stock)
+- ✅ GST calculation accuracy verified
+- ✅ Only active products returned in listing
+- ✅ Product detail returns complete information
+- ✅ Pricing calculations correct (base, GST, total)
+- ✅ Stock status determined correctly
+- ✅ 404 for non-existent product
+- ✅ 404 for inactive product
+- ✅ Category name included via JOIN
+
+**Category API Tests (9 tests):**
+- ✅ Category listing returns hierarchical structure
+- ✅ Root categories at top level (parent_id null)
+- ✅ Subcategories array included
+- ✅ Parent-child relationships correct
+- ✅ Total count accurate
+- ✅ Category detail returns full information
+- ✅ Subcategories sorted alphabetically
+- ✅ 404 for non-existent category
+- ✅ Hierarchical structure validated
+
+**Other Tests:**
+- ✅ 11 authentication tests passing
+- ✅ 2 health check tests passing
+
+**Total: 35/35 tests passing (100% pass rate)**
+
+### Manual Frontend Testing
 ✅ Products page loads with grid layout  
 ✅ Category filtering works  
 ✅ Pagination navigates between pages  
@@ -293,6 +319,11 @@ All products include:
 
 **Product Catalog is complete and fully functional! 🎉**
 
-**Git Commits:** 920fcb9 (backend) + aefc6dc (frontend)  
+**Git Commits:**
+- Backend APIs: 920fcb9
+- Frontend UI: aefc6dc
+- Documentation: 7b6992d
+- Tests: 6112aa1
+
 **Branch:** main  
-**Status:** Backend + Frontend complete, Tests pending
+**Status:** ✅ FULLY COMPLETE (Backend + Frontend + Tests)
