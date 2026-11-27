@@ -86,4 +86,14 @@ export const orderService = {
     const response = await api.get(`/orders/${orderId}`);
     return response.data;
   },
+
+  async reorder(orderId: number): Promise<{
+    message: string;
+    added_count: number;
+    skipped_count: number;
+    unavailable_products: string[];
+  }> {
+    const response = await api.post(`/orders/${orderId}/reorder`);
+    return response.data;
+  },
 };

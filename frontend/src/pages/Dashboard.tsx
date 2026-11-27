@@ -170,17 +170,71 @@ export function Dashboard() {
         </div>
       )}
 
-      <div
-        style={{
-          border: '2px dashed #ddd',
-          padding: '40px',
-          borderRadius: '8px',
-          textAlign: 'center',
-          color: '#666',
-        }}
-      >
-        <h3>Dashboard Features Coming Soon</h3>
-        <p>Product catalog, orders, invoices, and more will be available here.</p>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '24px' }}>
+        <div
+          onClick={() => navigate('/products')}
+          style={{
+            backgroundColor: 'white',
+            padding: '24px',
+            borderRadius: '8px',
+            cursor: 'pointer',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+            transition: 'box-shadow 0.2s',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.boxShadow = '0 4px 6px rgba(0,0,0,0.15)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
+          }}
+        >
+          <h3 style={{ marginBottom: '8px' }}>Browse Products</h3>
+          <p style={{ color: '#666', margin: 0 }}>
+            View our complete catalog of chemical products
+          </p>
+        </div>
+
+        <div
+          onClick={() => navigate('/orders')}
+          style={{
+            backgroundColor: 'white',
+            padding: '24px',
+            borderRadius: '8px',
+            cursor: 'pointer',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+            transition: 'box-shadow 0.2s',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.boxShadow = '0 4px 6px rgba(0,0,0,0.15)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
+          }}
+        >
+          <h3 style={{ marginBottom: '8px' }}>My Orders</h3>
+          <p style={{ color: '#666', margin: 0 }}>View your order history and track shipments</p>
+        </div>
+
+        <div
+          onClick={() => navigate('/favorites')}
+          style={{
+            backgroundColor: 'white',
+            padding: '24px',
+            borderRadius: '8px',
+            cursor: 'pointer',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+            transition: 'box-shadow 0.2s',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.boxShadow = '0 4px 6px rgba(0,0,0,0.15)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
+          }}
+        >
+          <h3 style={{ marginBottom: '8px' }}>My Favorites</h3>
+          <p style={{ color: '#666', margin: 0 }}>View and manage your saved products</p>
+        </div>
       </div>
     </div>
   );

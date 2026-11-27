@@ -6,6 +6,7 @@ export function OrdersPage() {
   const navigate = useNavigate();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [reordering, setReordering] = useState<number | null>(null);
 
   useEffect(() => {
     loadOrders();
@@ -19,6 +20,35 @@ export function OrdersPage() {
       console.error('Failed to load orders:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleReorder = async (orderId: number, orderNumber: string) => {
+    if (reordering) return;
+
+    if (!confirm(`Add all items from order ${orderNumber} to cart?`)) {
+      return;
+    }
+
+    setReordering(orderId);
+    try {
+      const result = await orderService.reorder(orderId);
+
+      let message = `${result.added_count} item(s) added to cart`;
+      if (result.skipped_count > 0) {
+        message += `\n${result.skipped_count} item(s) unavailable`;
+        if (result.unavailable_products.length > 0) {
+          message += `:\n- ${result.unavailable_products.join('\n- ')}`;
+        }
+      }
+
+      alert(message);
+      navigate('/cart');
+    } catch (error: any) {
+      console.error('Failed to reorder:', error);
+      alert(error.response?.data?.error?.message || 'Failed to reorder');
+    } finally {
+      setReordering(null);
     }
   };
 
@@ -159,12 +189,19 @@ export function OrdersPage() {
                   </div>
                 </div>
 
-                <div className="mt-4 pt-4 border-t">
+                <div className="mt-4 pt-4 border-t flex justify-between items-center">
                   <button
                     onClick={() => navigate(`/orders/${order.id}`)}
                     className="text-blue-600 hover:text-blue-800 font-medium"
                   >
                     View Details →
+                  </button>
+                  <button
+                    onClick={() => handleReorder(order.id, order.order_number)}
+                    disabled={reordering === order.id}
+                    className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-sm font-medium"
+                  >
+                    {reordering === order.id ? 'Reordering...' : 'Reorder'}
                   </button>
                 </div>
               </div>

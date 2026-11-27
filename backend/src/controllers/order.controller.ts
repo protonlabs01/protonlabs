@@ -440,3 +440,129 @@ export async function getOrderDetails(req: Request, res: Response) {
     });
   }
 }
+
+/**
+ * POST /api/orders/:id/reorder
+ * Add all items from a past order to cart
+ */
+export async function reorderFromOrder(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId;
+
+    if (!userId) {
+      return res.status(401).json({
+        error: { code: 'UNAUTHORIZED', message: 'Not authenticated' },
+      });
+    }
+
+    const orderId = parseInt(req.params.id);
+    if (isNaN(orderId)) {
+      return res.status(400).json({
+        error: { code: 'VALIDATION_ERROR', message: 'Invalid order ID' },
+      });
+    }
+
+    // Verify order belongs to this user
+    const order = await db
+      .selectFrom('orders')
+      .where('id', '=', orderId)
+      .where('user_id', '=', userId)
+      .select(['id', 'order_number'])
+      .executeTakeFirst();
+
+    if (!order) {
+      return res.status(404).json({
+        error: { code: 'NOT_FOUND', message: 'Order not found' },
+      });
+    }
+
+    // Get order items
+    const orderItems = await db
+      .selectFrom('order_items')
+      .where('order_id', '=', orderId)
+      .select(['product_id', 'quantity'])
+      .execute();
+
+    if (orderItems.length === 0) {
+      return res.status(400).json({
+        error: { code: 'INVALID_OPERATION', message: 'Order has no items' },
+      });
+    }
+
+    // Verify products still exist and are active
+    const productIds = orderItems.map((item) => item.product_id);
+    const products = await db
+      .selectFrom('products')
+      .where('id', 'in', productIds)
+      .where('is_active', '=', true)
+      .select(['id', 'name', 'stock_quantity'])
+      .execute();
+
+    const availableProductIds = new Set(products.map((p) => p.id));
+    const unavailableProducts: string[] = [];
+
+    // Add items to cart (or update if already exists)
+    let addedCount = 0;
+    let skippedCount = 0;
+
+    await db.transaction().execute(async (trx) => {
+      for (const item of orderItems) {
+        // Check if product is still available
+        if (!availableProductIds.has(item.product_id)) {
+          const product = await trx
+            .selectFrom('products')
+            .where('id', '=', item.product_id)
+            .select(['name'])
+            .executeTakeFirst();
+          unavailableProducts.push(product?.name || `Product ${item.product_id}`);
+          skippedCount++;
+          continue;
+        }
+
+        // Check if already in cart
+        const existingCartItem = await trx
+          .selectFrom('cart_items')
+          .where('user_id', '=', userId)
+          .where('product_id', '=', item.product_id)
+          .select(['id', 'quantity'])
+          .executeTakeFirst();
+
+        if (existingCartItem) {
+          // Update quantity
+          await trx
+            .updateTable('cart_items')
+            .set({
+              quantity: existingCartItem.quantity + item.quantity,
+              updated_at: sql`now()`,
+            })
+            .where('id', '=', existingCartItem.id)
+            .execute();
+        } else {
+          // Insert new cart item
+          await trx
+            .insertInto('cart_items')
+            .values({
+              user_id: userId,
+              product_id: item.product_id,
+              quantity: item.quantity,
+            })
+            .execute();
+        }
+
+        addedCount++;
+      }
+    });
+
+    res.json({
+      message: 'Items added to cart',
+      added_count: addedCount,
+      skipped_count: skippedCount,
+      unavailable_products: unavailableProducts,
+    });
+  } catch (error) {
+    console.error('Reorder error:', error);
+    return res.status(500).json({
+      error: { code: 'INTERNAL_ERROR', message: 'Failed to reorder' },
+    });
+  }
+}

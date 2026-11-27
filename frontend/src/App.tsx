@@ -15,6 +15,7 @@ import { CheckoutPage } from './pages/CheckoutPage';
 import { OrderConfirmationPage } from './pages/OrderConfirmationPage';
 import { OrdersPage } from './pages/OrdersPage';
 import { OrderDetailPage } from './pages/OrderDetailPage';
+import { FavoritesPage } from './pages/FavoritesPage';
 import { ProductListPage } from './pages/admin/ProductListPage';
 import { ProductFormPage } from './pages/admin/ProductFormPage';
 import { CategoryManagementPage } from './pages/admin/CategoryManagementPage';
@@ -67,6 +68,14 @@ function App() {
             element={
               <ProtectedRoute requireRole="customer">
                 <OrderDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/favorites"
+            element={
+              <ProtectedRoute requireRole="customer">
+                <FavoritesPage />
               </ProtectedRoute>
             }
           />

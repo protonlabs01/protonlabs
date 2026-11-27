@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { orderService, Order, OrderItem } from '../services/order.service';
 
 export function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const [order, setOrder] = useState<Order | null>(null);
   const [items, setItems] = useState<OrderItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [reordering, setReordering] = useState(false);
 
   useEffect(() => {
     loadOrder();
@@ -22,6 +24,35 @@ export function OrderDetailPage() {
       console.error('Failed to load order:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleReorder = async () => {
+    if (!order || reordering) return;
+
+    if (!confirm(`Add all items from this order to cart?`)) {
+      return;
+    }
+
+    setReordering(true);
+    try {
+      const result = await orderService.reorder(order.id);
+
+      let message = `${result.added_count} item(s) added to cart`;
+      if (result.skipped_count > 0) {
+        message += `\n${result.skipped_count} item(s) unavailable`;
+        if (result.unavailable_products.length > 0) {
+          message += `:\n- ${result.unavailable_products.join('\n- ')}`;
+        }
+      }
+
+      alert(message);
+      navigate('/cart');
+    } catch (error: any) {
+      console.error('Failed to reorder:', error);
+      alert(error.response?.data?.error?.message || 'Failed to reorder');
+    } finally {
+      setReordering(false);
     }
   };
 
@@ -51,10 +82,17 @@ export function OrderDetailPage() {
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-6">
+        <div className="mb-6 flex justify-between items-center">
           <Link to="/orders" className="text-blue-600 hover:underline">
             ← Back to Orders
           </Link>
+          <button
+            onClick={handleReorder}
+            disabled={reordering}
+            className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed font-medium"
+          >
+            {reordering ? 'Reordering...' : 'Reorder All Items'}
+          </button>
         </div>
 
         <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
