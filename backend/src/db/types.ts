@@ -8,6 +8,7 @@ export interface Database {
   addresses: AddressesTable;
   categories: CategoriesTable;
   products: ProductsTable;
+  cart_items: CartItemsTable;
   inventory_receipts: InventoryReceiptsTable;
   quotes: QuotesTable;
   quote_items: QuoteItemsTable;
@@ -125,6 +126,20 @@ export interface ProductsTable {
 export type Product = Selectable<ProductsTable>;
 export type NewProduct = Insertable<ProductsTable>;
 export type ProductUpdate = Updateable<ProductsTable>;
+
+// Cart Items
+export interface CartItemsTable {
+  id: Generated<number>;
+  user_id: number;
+  product_id: number;
+  quantity: number;
+  created_at: ColumnType<Date, string | undefined, never>;
+  updated_at: ColumnType<Date, string | undefined, string>;
+}
+
+export type CartItem = Selectable<CartItemsTable>;
+export type NewCartItem = Insertable<CartItemsTable>;
+export type CartItemUpdate = Updateable<CartItemsTable>;
 
 // Inventory Receipts
 export interface InventoryReceiptsTable {
