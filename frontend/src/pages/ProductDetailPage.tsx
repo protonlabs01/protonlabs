@@ -1,11 +1,19 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { productService, Product } from '../services/product.service';
+import { useCart } from '../contexts/CartContext';
+import { useAuth } from '../contexts/AuthContext';
+import { CartIcon } from '../components/CartIcon';
 
 export function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { addToCart } = useCart();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
+  const [quantity, setQuantity] = useState(1);
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     loadProduct();
@@ -45,14 +53,37 @@ export function ProductDetailPage() {
     );
   }
 
+  const handleAddToCart = async () => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+
+    if (user.role !== 'customer') {
+      alert('Only customers can add items to cart');
+      return;
+    }
+
+    setAdding(true);
+    try {
+      await addToCart(product.id, quantity);
+      alert('Added to cart!');
+    } catch (error: any) {
+      alert(error.response?.data?.error?.message || 'Failed to add to cart');
+    } finally {
+      setAdding(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <header className="bg-white shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex justify-between items-center">
           <Link to="/products" className="text-blue-600 hover:underline">
             ← Back to Products
           </Link>
+          {user?.role === 'customer' && <CartIcon />}
         </div>
       </header>
 
@@ -152,10 +183,46 @@ export function ProductDetailPage() {
                 </div>
               </div>
 
-              {/* Add to Cart Button (Placeholder) */}
-              <button className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition-colors">
-                Add to Cart (Coming Soon)
-              </button>
+              {/* Add to Cart */}
+              {product.in_stock ? (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-4">
+                    <label className="text-gray-700 font-medium">Quantity:</label>
+                    <div className="flex items-center border rounded">
+                      <button
+                        onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                        className="px-4 py-2 hover:bg-gray-100"
+                      >
+                        -
+                      </button>
+                      <span className="px-6 py-2 border-x">{quantity}</span>
+                      <button
+                        onClick={() =>
+                          setQuantity(Math.min(product.stock_quantity, quantity + 1))
+                        }
+                        className="px-4 py-2 hover:bg-gray-100"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={handleAddToCart}
+                    disabled={adding}
+                    className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-50"
+                  >
+                    {adding ? 'Adding...' : 'Add to Cart'}
+                  </button>
+                </div>
+              ) : (
+                <button
+                  disabled
+                  className="w-full bg-gray-400 text-white py-3 px-6 rounded-lg font-medium cursor-not-allowed"
+                >
+                  Out of Stock
+                </button>
+              )}
             </div>
           </div>
         </div>

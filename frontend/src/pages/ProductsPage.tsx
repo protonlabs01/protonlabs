@@ -3,8 +3,11 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { productService, Product, Category } from '../services/product.service';
 import { ProductCard } from '../components/ProductCard';
 import { Pagination } from '../components/Pagination';
+import { CartIcon } from '../components/CartIcon';
+import { useAuth } from '../contexts/AuthContext';
 
 export function ProductsPage() {
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -73,7 +76,8 @@ export function ProductsPage() {
             <Link to="/" className="text-2xl font-bold text-blue-600">
               ProtonLabs
             </Link>
-            <div className="flex space-x-4">
+            <div className="flex items-center space-x-4">
+              {user?.role === 'customer' && <CartIcon />}
               <Link to="/dashboard" className="text-gray-700 hover:text-blue-600">
                 Dashboard
               </Link>
