@@ -115,7 +115,11 @@ export async function createOrder(req: Request, res: Response) {
       customerState
     );
 
-    // For credit orders, validate available credit
+    // For credit orders, check available credit
+    let orderStatus = payment_type === 'credit' ? 'confirmed' : 'pending';
+    let isOverLimit = false;
+    let availableCredit = 0;
+
     if (payment_type === 'credit') {
       // Calculate outstanding balance
       const outstandingResult = await db
@@ -127,15 +131,12 @@ export async function createOrder(req: Request, res: Response) {
 
       const outstandingBalance = Number(outstandingResult?.outstanding || 0);
       const creditLimit = Number(user.credit_limit || 0);
-      const availableCredit = creditLimit - outstandingBalance;
+      availableCredit = creditLimit - outstandingBalance;
 
+      // If order exceeds available credit, mark for review instead of blocking
       if (totals.total > availableCredit) {
-        return res.status(400).json({
-          error: {
-            code: 'INSUFFICIENT_CREDIT',
-            message: `Insufficient credit. Available: ₹${availableCredit.toFixed(2)}, Required: ₹${totals.total.toFixed(2)}`,
-          },
-        });
+        orderStatus = 'pending_credit_review';
+        isOverLimit = true;
       }
     }
 
@@ -172,7 +173,7 @@ export async function createOrder(req: Request, res: Response) {
         gst_amount: totals.gst.total,
         shipping_charge: totals.shipping,
         total: totals.total,
-        status: payment_type === 'credit' ? 'confirmed' : 'pending',
+        status: orderStatus,
       })
       .returningAll()
       .executeTakeFirst();
@@ -199,34 +200,55 @@ export async function createOrder(req: Request, res: Response) {
         .execute();
     }
 
-    // For credit orders, reduce stock immediately and clear cart
+    // For credit orders, handle based on over-limit status
     if (payment_type === 'credit') {
-      // Reduce stock quantities
-      for (const item of cartItems) {
+      // Only reduce stock and clear cart if NOT over-limit
+      if (!isOverLimit) {
+        // Reduce stock quantities
+        for (const item of cartItems) {
+          await db
+            .updateTable('products')
+            .set({
+              stock_quantity: sql`stock_quantity - ${item.quantity}`,
+              updated_at: sql`now()`,
+            })
+            .where('id', '=', item.product_id)
+            .execute();
+        }
+
+        // Clear cart
         await db
-          .updateTable('products')
-          .set({
-            stock_quantity: sql`stock_quantity - ${item.quantity}`,
-            updated_at: sql`now()`,
-          })
-          .where('id', '=', item.product_id)
+          .deleteFrom('cart_items')
+          .where('user_id', '=', userId)
           .execute();
+
+        return res.status(201).json({
+          order_id: order!.id,
+          order_number: orderNumber,
+          payment_type: 'credit',
+          total: totals.total,
+          status: 'confirmed',
+          message: 'Order placed successfully on credit',
+        });
+      } else {
+        // Over-limit order - pending review
+        // Clear cart but don't reduce stock yet
+        await db
+          .deleteFrom('cart_items')
+          .where('user_id', '=', userId)
+          .execute();
+
+        return res.status(201).json({
+          order_id: order!.id,
+          order_number: orderNumber,
+          payment_type: 'credit',
+          total: totals.total,
+          status: 'pending_credit_review',
+          available_credit: availableCredit,
+          over_limit_amount: totals.total - availableCredit,
+          message: 'Order placed but requires credit approval. Your order exceeds available credit and is pending admin review.',
+        });
       }
-
-      // Clear cart
-      await db
-        .deleteFrom('cart_items')
-        .where('user_id', '=', userId)
-        .execute();
-
-      return res.status(201).json({
-        order_id: order!.id,
-        order_number: orderNumber,
-        payment_type: 'credit',
-        total: totals.total,
-        status: 'confirmed',
-        message: 'Order placed successfully on credit',
-      });
     }
 
     // For Razorpay orders

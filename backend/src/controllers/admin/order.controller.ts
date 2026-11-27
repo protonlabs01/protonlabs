@@ -1,6 +1,12 @@
 import { Request, Response } from 'express';
 import { db } from '../../db/connection.js';
 import { sql } from 'kysely';
+import { z } from 'zod';
+
+const approveCreditSchema = z.object({
+  approved: z.boolean(),
+  rejection_reason: z.string().optional(),
+});
 
 /**
  * GET /api/admin/orders
@@ -284,6 +290,164 @@ export async function cancelOrder(req: Request, res: Response) {
     console.error('Cancel order error:', error);
     return res.status(500).json({
       error: { code: 'INTERNAL_ERROR', message: 'Failed to cancel order' },
+    });
+  }
+}
+
+/**
+ * GET /api/admin/orders/credit-review
+ * List orders pending credit review
+ */
+export async function getCreditReviewOrders(req: Request, res: Response) {
+  try {
+    const orders = await db
+      .selectFrom('orders')
+      .leftJoin('customers', 'orders.customer_id', 'customers.id')
+      .where('orders.status', '=', 'pending_credit_review')
+      .select([
+        'orders.id',
+        'orders.order_number',
+        'orders.customer_id',
+        'orders.total',
+        'orders.status',
+        'orders.payment_type',
+        'orders.created_at',
+        'customers.organization_name',
+        'customers.contact_person_name',
+        'customers.email',
+        'customers.credit_limit',
+      ])
+      .orderBy('orders.created_at', 'asc')
+      .execute();
+
+    // Calculate available credit and over-limit amount for each
+    const ordersWithCredit = await Promise.all(
+      orders.map(async (order) => {
+        const outstandingResult = await db
+          .selectFrom('invoices')
+          .select(db.fn.sum<number>('invoices.total').as('outstanding'))
+          .where('customer_id', '=', order.customer_id)
+          .where('payment_status', '=', 'unpaid')
+          .executeTakeFirst();
+
+        const outstanding = Number(outstandingResult?.outstanding || 0);
+        const creditLimit = Number(order.credit_limit || 0);
+        const availableCredit = creditLimit - outstanding;
+        const overLimitAmount = Number(order.total) - availableCredit;
+
+        return {
+          ...order,
+          available_credit: availableCredit,
+          over_limit_amount: overLimitAmount,
+        };
+      })
+    );
+
+    return res.json({
+      orders: ordersWithCredit,
+      count: ordersWithCredit.length,
+    });
+  } catch (error) {
+    console.error('Get credit review orders error:', error);
+    return res.status(500).json({
+      error: { code: 'INTERNAL_ERROR', message: 'Failed to get credit review orders' },
+    });
+  }
+}
+
+/**
+ * POST /api/admin/orders/:id/approve-credit
+ * Approve or reject over-limit credit order
+ */
+export async function approveCreditOrder(req: Request, res: Response) {
+  try {
+    const { id } = req.params;
+    const validation = approveCreditSchema.safeParse(req.body);
+
+    if (!validation.success) {
+      return res.status(400).json({
+        error: { code: 'VALIDATION_ERROR', message: 'Invalid input', details: validation.error.errors },
+      });
+    }
+
+    const { approved, rejection_reason } = validation.data;
+
+    // Get order
+    const order = await db
+      .selectFrom('orders')
+      .where('id', '=', parseInt(id))
+      .select(['status', 'customer_id'])
+      .executeTakeFirst();
+
+    if (!order) {
+      return res.status(404).json({
+        error: { code: 'NOT_FOUND', message: 'Order not found' },
+      });
+    }
+
+    if (order.status !== 'pending_credit_review') {
+      return res.status(400).json({
+        error: { code: 'INVALID_STATUS', message: 'Order is not pending credit review' },
+      });
+    }
+
+    if (approved) {
+      // Approve: change status to confirmed and reduce stock
+      const orderItems = await db
+        .selectFrom('order_items')
+        .where('order_id', '=', parseInt(id))
+        .select(['product_id', 'quantity'])
+        .execute();
+
+      // Reduce stock quantities
+      for (const item of orderItems) {
+        await db
+          .updateTable('products')
+          .set({
+            stock_quantity: sql`stock_quantity - ${item.quantity}`,
+            updated_at: sql`now()`,
+          })
+          .where('id', '=', item.product_id)
+          .execute();
+      }
+
+      const updatedOrder = await db
+        .updateTable('orders')
+        .set({
+          status: 'confirmed',
+          updated_at: sql`now()`,
+        })
+        .where('id', '=', parseInt(id))
+        .returningAll()
+        .executeTakeFirst();
+
+      return res.json({
+        order: updatedOrder,
+        message: 'Credit approved and order confirmed',
+      });
+    } else {
+      // Reject: cancel order
+      const updatedOrder = await db
+        .updateTable('orders')
+        .set({
+          status: 'cancelled',
+          cancelled_at: sql`now()`,
+          cancellation_reason: rejection_reason || 'Credit limit exceeded - order rejected by admin',
+          updated_at: sql`now()`,
+        })
+        .where('id', '=', parseInt(id))
+        .returningAll()
+        .executeTakeFirst();
+
+      return res.json({
+        order: updatedOrder,
+        message: 'Order rejected and cancelled',
+      });
+    }
+  } catch (error) {
+    console.error('Approve credit order error:', error);
+    return res.status(500).json({
+      error: { code: 'INTERNAL_ERROR', message: 'Failed to approve credit order' },
     });
   }
 }
