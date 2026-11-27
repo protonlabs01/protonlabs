@@ -1,0 +1,307 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useCart } from '../contexts/CartContext';
+import { orderService, ShippingAddress } from '../services/order.service';
+
+declare global {
+  interface Window {
+    Razorpay: any;
+  }
+}
+
+export function CheckoutPage() {
+  const { cart } = useCart();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [shippingAddress, setShippingAddress] = useState<ShippingAddress>({
+    contact_name: '',
+    phone: '',
+    address_line_1: '',
+    address_line_2: '',
+    city: '',
+    state: '',
+    postal_code: '',
+    country: 'India',
+  });
+
+  if (!cart || cart.items.length === 0) {
+    return (
+      <div className="min-h-screen bg-gray-50 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <h1 className="text-3xl font-bold text-gray-900 mb-4">Cart is Empty</h1>
+            <p className="text-gray-600 mb-8">Add items to your cart before checkout</p>
+            <button
+              onClick={() => navigate('/products')}
+              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            >
+              Browse Products
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setShippingAddress({ ...shippingAddress, [name]: value });
+  };
+
+  const handlePayment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      // Create order on backend
+      const orderData = await orderService.createOrder(shippingAddress);
+
+      // Open Razorpay payment modal
+      const options = {
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+        amount: orderData.amount * 100, // Amount in paise
+        currency: orderData.currency,
+        name: 'ProtonLabs',
+        description: 'Chemical Products Order',
+        order_id: orderData.razorpay_order_id,
+        handler: async function (response: any) {
+          try {
+            // Verify payment on backend
+            await orderService.verifyPayment({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              order_id: orderData.order_id,
+            });
+
+            // Navigate to success page
+            navigate(`/order-confirmation/${orderData.order_number}`);
+          } catch (error) {
+            alert('Payment verification failed. Please contact support.');
+            navigate('/orders');
+          }
+        },
+        prefill: {
+          name: shippingAddress.contact_name,
+          contact: shippingAddress.phone,
+        },
+        theme: {
+          color: '#2563eb',
+        },
+        modal: {
+          ondismiss: function () {
+            setLoading(false);
+            alert('Payment cancelled');
+          },
+        },
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.open();
+    } catch (error: any) {
+      alert(error.response?.data?.error?.message || 'Failed to create order');
+      setLoading(false);
+    }
+  };
+
+  const inputClass =
+    'mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 px-3 py-2 border';
+
+  return (
+    <div className="min-h-screen bg-gray-50 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 className="text-3xl font-bold text-gray-900 mb-8">Checkout</h1>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Shipping Address Form */}
+          <div className="lg:col-span-2">
+            <div className="bg-white rounded-lg shadow-sm p-6">
+              <h2 className="text-xl font-semibold text-gray-900 mb-6">Shipping Address</h2>
+
+              <form onSubmit={handlePayment} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">
+                    Contact Name *
+                  </label>
+                  <input
+                    type="text"
+                    name="contact_name"
+                    value={shippingAddress.contact_name}
+                    onChange={handleInputChange}
+                    required
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Phone *</label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={shippingAddress.phone}
+                    onChange={handleInputChange}
+                    required
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">
+                    Address Line 1 *
+                  </label>
+                  <input
+                    type="text"
+                    name="address_line_1"
+                    value={shippingAddress.address_line_1}
+                    onChange={handleInputChange}
+                    required
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">
+                    Address Line 2
+                  </label>
+                  <input
+                    type="text"
+                    name="address_line_2"
+                    value={shippingAddress.address_line_2}
+                    onChange={handleInputChange}
+                    className={inputClass}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">City *</label>
+                    <input
+                      type="text"
+                      name="city"
+                      value={shippingAddress.city}
+                      onChange={handleInputChange}
+                      required
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">State *</label>
+                    <input
+                      type="text"
+                      name="state"
+                      value={shippingAddress.state}
+                      onChange={handleInputChange}
+                      required
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">
+                      Postal Code *
+                    </label>
+                    <input
+                      type="text"
+                      name="postal_code"
+                      value={shippingAddress.postal_code}
+                      onChange={handleInputChange}
+                      required
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Country</label>
+                    <input
+                      type="text"
+                      name="country"
+                      value={shippingAddress.country}
+                      readOnly
+                      className={`${inputClass} bg-gray-100`}
+                    />
+                  </div>
+                </div>
+
+                <div className="pt-6">
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-50"
+                  >
+                    {loading ? 'Processing...' : 'Proceed to Payment'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          {/* Order Summary */}
+          <div className="lg:col-span-1">
+            <div className="bg-white rounded-lg shadow-sm p-6 sticky top-4">
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">Order Summary</h2>
+
+              <div className="space-y-3 mb-4">
+                <div className="flex justify-between text-gray-600">
+                  <span>Subtotal ({cart.itemCount} items)</span>
+                  <span>₹{cart.totals.subtotal.toFixed(2)}</span>
+                </div>
+
+                {cart.totals.gst.type === 'intra-state' ? (
+                  <>
+                    <div className="flex justify-between text-gray-600">
+                      <span>CGST</span>
+                      <span>₹{cart.totals.gst.cgst?.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between text-gray-600">
+                      <span>SGST</span>
+                      <span>₹{cart.totals.gst.sgst?.toFixed(2)}</span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex justify-between text-gray-600">
+                    <span>IGST</span>
+                    <span>₹{cart.totals.gst.igst?.toFixed(2)}</span>
+                  </div>
+                )}
+
+                <div className="flex justify-between text-gray-600">
+                  <span>Shipping</span>
+                  <span>
+                    {cart.totals.shipping === 0 ? (
+                      <span className="text-green-600 font-medium">FREE</span>
+                    ) : (
+                      `₹${cart.totals.shipping.toFixed(2)}`
+                    )}
+                  </span>
+                </div>
+              </div>
+
+              <div className="border-t pt-4">
+                <div className="flex justify-between text-lg font-bold text-gray-900">
+                  <span>Total</span>
+                  <span>₹{cart.totals.total.toFixed(2)}</span>
+                </div>
+              </div>
+
+              <div className="mt-6 space-y-2">
+                {cart.items.map((item) => (
+                  <div key={item.id} className="flex justify-between text-sm text-gray-600">
+                    <span>
+                      {item.name} x {item.quantity}
+                    </span>
+                    <span>
+                      ₹{(item.quantity * item.base_price * (1 + item.gst_rate / 100)).toFixed(2)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
