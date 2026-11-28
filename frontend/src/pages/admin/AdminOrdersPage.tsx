@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { adminService } from '../../services/admin.service';
 import { Order } from '../../services/order.service';
+import { bulkService } from '../../services/bulk.service';
 
 export function AdminOrdersPage() {
   const navigate = useNavigate();
@@ -52,6 +53,18 @@ export function AdminOrdersPage() {
       failed: 'bg-red-100 text-red-800',
     };
     return colors[status] || 'bg-gray-100 text-gray-800';
+  };
+
+  const handleExport = async () => {
+    try {
+      const filters: any = {};
+      if (statusFilter) filters.status = statusFilter;
+      if (paymentFilter) filters.payment_type = paymentFilter;
+      await bulkService.exportOrders(filters);
+    } catch (error) {
+      console.error('Export failed:', error);
+      alert('Failed to export orders');
+    }
   };
 
   if (loading) {
@@ -118,6 +131,13 @@ export function AdminOrdersPage() {
             </div>
 
             <div className="flex items-end">
+              <button
+                onClick={handleExport}
+                className="w-full px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
+              >
+                Export to CSV
+              </button>
+            </div>
               <button
                 onClick={() => {
                   setStatusFilter('');

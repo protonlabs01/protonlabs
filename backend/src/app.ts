@@ -15,6 +15,7 @@ import adminProductRoutes from './routes/admin/product.routes.js';
 import adminOrderRoutes from './routes/admin/order.routes.js';
 import adminCustomerRoutes from './routes/admin/customer.routes.js';
 import adminInventoryRoutes from './routes/admin/inventory.routes.js';
+import adminBulkRoutes from './routes/admin/bulk.routes.js';
 
 export const app = express();
 
@@ -83,6 +84,7 @@ app.use('/api/admin/products', adminProductRoutes);
 app.use('/api/admin/orders', adminOrderRoutes);
 app.use('/api/admin/customers', adminCustomerRoutes);
 app.use('/api/admin/inventory', adminInventoryRoutes);
+app.use('/api/admin/bulk', adminBulkRoutes);
 
 // 404 handler
 app.use((_req, res) => {
