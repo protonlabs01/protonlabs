@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { db } from '../../db/connection.js';
 import { sql } from 'kysely';
 import { z } from 'zod';
+import { createInvoice } from '../../services/invoice.service.js';
 
 const approveCreditSchema = z.object({
   approved: z.boolean(),
@@ -207,6 +208,26 @@ export async function updateOrderStatus(req: Request, res: Response) {
       .where('id', '=', parseInt(id))
       .returningAll()
       .executeTakeFirst();
+
+    // Auto-generate invoice when order is shipped
+    if (status === 'shipped' && currentOrder.status !== 'shipped') {
+      try {
+        // Check if invoice already exists
+        const existingInvoice = await db
+          .selectFrom('invoices')
+          .select(['id'])
+          .where('order_id', '=', parseInt(id))
+          .executeTakeFirst();
+
+        if (!existingInvoice) {
+          await createInvoice(parseInt(id));
+          console.log(`Invoice auto-generated for order ${id}`);
+        }
+      } catch (invoiceError) {
+        console.error('Failed to auto-generate invoice:', invoiceError);
+        // Don't fail the status update if invoice generation fails
+      }
+    }
 
     return res.json({ order: updatedOrder, message: 'Order status updated' });
   } catch (error) {

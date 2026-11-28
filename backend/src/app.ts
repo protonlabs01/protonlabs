@@ -11,11 +11,13 @@ import orderRoutes from './routes/order.routes.js';
 import accountRoutes from './routes/account.routes.js';
 import favoriteRoutes from './routes/favorite.routes.js';
 import uploadRoutes from './routes/upload.routes.js';
+import invoiceRoutes from './routes/invoice.routes.js';
 import adminProductRoutes from './routes/admin/product.routes.js';
 import adminOrderRoutes from './routes/admin/order.routes.js';
 import adminCustomerRoutes from './routes/admin/customer.routes.js';
 import adminInventoryRoutes from './routes/admin/inventory.routes.js';
 import adminBulkRoutes from './routes/admin/bulk.routes.js';
+import adminInvoiceRoutes from './routes/admin/invoice.routes.js';
 
 export const app = express();
 
@@ -77,6 +79,7 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/account', accountRoutes);
 app.use('/api/favorites', favoriteRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/invoices', invoiceRoutes);
 
 // Serve uploaded files
 app.use('/uploads', express.static('uploads'));
@@ -85,6 +88,7 @@ app.use('/api/admin/orders', adminOrderRoutes);
 app.use('/api/admin/customers', adminCustomerRoutes);
 app.use('/api/admin/inventory', adminInventoryRoutes);
 app.use('/api/admin/bulk', adminBulkRoutes);
+app.use('/api/admin/invoices', adminInvoiceRoutes);
 
 // 404 handler
 app.use((_req, res) => {
