@@ -4,6 +4,8 @@ import {
   getTopProducts,
   getTopCustomers,
   getDashboardStats,
+  getCustomerAnalytics,
+  getCreditRiskDashboard,
 } from '../../controllers/admin/analytics.controller.js';
 
 const router = Router();
@@ -13,5 +15,7 @@ router.get('/sales', getSalesReport);
 router.get('/top-products', getTopProducts);
 router.get('/top-customers', getTopCustomers);
 router.get('/dashboard', getDashboardStats);
+router.get('/customers/:id', getCustomerAnalytics);
+router.get('/credit-risk', getCreditRiskDashboard);
 
 export default router;
