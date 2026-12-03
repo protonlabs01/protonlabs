@@ -6,13 +6,17 @@ import { sql } from 'kysely';
 import { calculateCartTotals } from '../utils/gst.js';
 import { emailService } from '../services/email.service.js';
 
-// Initialize Razorpay
-const razorpay = process.env.NODE_ENV === 'test'
+// Initialize Razorpay (only if credentials are configured)
+const razorpay = process.env.NODE_ENV === 'test' || !process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET
   ? null
   : new Razorpay({
-      key_id: process.env.RAZORPAY_KEY_ID || '',
-      key_secret: process.env.RAZORPAY_KEY_SECRET || '',
+      key_id: process.env.RAZORPAY_KEY_ID,
+      key_secret: process.env.RAZORPAY_KEY_SECRET,
     });
+
+if (!razorpay && process.env.NODE_ENV !== 'test') {
+  console.warn('Razorpay credentials not configured. Online payments will not work.');
+}
 
 /**
  * POST /api/orders
