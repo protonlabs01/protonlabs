@@ -1,4 +1,4 @@
-import { apiClient } from './api';
+import api from './api';
 
 export interface BulkImportResult {
   success: number;
@@ -15,7 +15,7 @@ export const bulkService = {
     const formData = new FormData();
     formData.append('file', file);
 
-    const response = await apiClient.post('/admin/bulk/products/import', formData, {
+    const response = await api.post('/admin/bulk/products/import', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
@@ -27,7 +27,7 @@ export const bulkService = {
     const formData = new FormData();
     formData.append('file', file);
 
-    const response = await apiClient.post('/admin/bulk/products/update', formData, {
+    const response = await api.post('/admin/bulk/products/update', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
@@ -36,7 +36,7 @@ export const bulkService = {
   },
 
   async downloadProductTemplate(): Promise<void> {
-    const response = await apiClient.get('/admin/bulk/products/template', {
+    const response = await api.get('/admin/bulk/products/template', {
       responseType: 'blob',
     });
 
@@ -50,7 +50,7 @@ export const bulkService = {
   },
 
   async downloadUpdateTemplate(): Promise<void> {
-    const response = await apiClient.get('/admin/bulk/products/update-template', {
+    const response = await api.get('/admin/bulk/products/update-template', {
       responseType: 'blob',
     });
 
@@ -73,7 +73,7 @@ export const bulkService = {
     if (filters?.payment_type) params.append('payment_type', filters.payment_type);
     if (filters?.customer_id) params.append('customer_id', filters.customer_id.toString());
 
-    const response = await apiClient.get(`/admin/bulk/orders/export?${params.toString()}`, {
+    const response = await api.get(`/admin/bulk/orders/export?${params.toString()}`, {
       responseType: 'blob',
     });
 
