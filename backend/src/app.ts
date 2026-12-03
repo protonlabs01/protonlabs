@@ -20,6 +20,7 @@ import adminBulkRoutes from './routes/admin/bulk.routes.js';
 import adminInvoiceRoutes from './routes/admin/invoice.routes.js';
 import adminPaymentRoutes from './routes/admin/payment.routes.js';
 import adminQuoteRoutes from './routes/admin/quote.routes.js';
+import adminAnalyticsRoutes from './routes/admin/analytics.routes.js';
 import quoteRoutes from './routes/quote.routes.js';
 
 export const app = express();
@@ -95,6 +96,7 @@ app.use('/api/admin/bulk', adminBulkRoutes);
 app.use('/api/admin/invoices', adminInvoiceRoutes);
 app.use('/api/admin/payments', adminPaymentRoutes);
 app.use('/api/admin/quotes', adminQuoteRoutes);
+app.use('/api/admin/analytics', adminAnalyticsRoutes);
 
 // 404 handler
 app.use((_req, res) => {
