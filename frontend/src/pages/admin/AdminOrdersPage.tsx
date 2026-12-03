@@ -130,21 +130,20 @@ export function AdminOrdersPage() {
               </select>
             </div>
 
-            <div className="flex items-end">
+            <div className="flex items-end space-x-2">
               <button
                 onClick={handleExport}
-                className="w-full px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
+                className="flex-1 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
               >
                 Export to CSV
               </button>
-            </div>
               <button
                 onClick={() => {
                   setStatusFilter('');
                   setPaymentFilter('');
                   setPage(1);
                 }}
-                className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
               >
                 Clear Filters
               </button>

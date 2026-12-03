@@ -27,7 +27,8 @@ export function AdminCustomerDetailPage() {
       setOrders(data.orders);
       if (data.customer.has_credit) {
         setCreditLimit(String(data.customer.credit_limit || 0));
-        setPaymentTerms(data.customer.payment_terms || 'net_30');
+        const terms = data.customer.payment_terms as 'net_15' | 'net_30' | 'net_45' | 'net_60';
+        setPaymentTerms(terms || 'net_30');
       }
     } catch (error) {
       console.error('Failed to load customer:', error);

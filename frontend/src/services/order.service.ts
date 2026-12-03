@@ -45,6 +45,10 @@ export interface Order {
   shipping_charge: number;
   total: number;
   status: string;
+  tracking_number?: string | null;
+  shipped_at?: string | null;
+  cancelled_at?: string | null;
+  bank_transfer_proof_url?: string | null;
   created_at: string;
   updated_at: string;
 }

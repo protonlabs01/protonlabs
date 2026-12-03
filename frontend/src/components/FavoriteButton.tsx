@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { favoriteService } from '../services/favorite.service';
 import { useAuth } from '../contexts/AuthContext';
 

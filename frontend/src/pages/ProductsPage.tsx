@@ -32,7 +32,7 @@ export function ProductsPage() {
   const loadProducts = async () => {
     setLoading(true);
     try {
-      const response = await productService.listProducts(page, 12, categoryId);
+      const response = await productService.listProducts(page, 12, categoryId ? { category_id: categoryId } : undefined);
       setProducts(response.products);
       setPagination({
         page: response.pagination.page,

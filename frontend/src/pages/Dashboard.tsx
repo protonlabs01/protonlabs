@@ -7,7 +7,6 @@ export function Dashboard() {
   const { user, customer, logout } = useAuth();
   const navigate = useNavigate();
   const [creditInfo, setCreditInfo] = useState<CreditInfo | null>(null);
-  const [loadingCredit, setLoadingCredit] = useState(true);
 
   useEffect(() => {
     loadCreditInfo();
@@ -19,8 +18,6 @@ export function Dashboard() {
       setCreditInfo(data);
     } catch (error) {
       console.error('Failed to load credit info:', error);
-    } finally {
-      setLoadingCredit(false);
     }
   };
 

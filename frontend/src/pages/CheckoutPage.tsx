@@ -138,7 +138,7 @@ export function CheckoutPage() {
       // For Razorpay, open payment modal
       const options = {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
-        amount: orderData.amount * 100, // Amount in paise
+        amount: (orderData.amount || 0) * 100, // Amount in paise
         currency: orderData.currency,
         name: 'ProtonLabs',
         description: 'Chemical Products Order',
