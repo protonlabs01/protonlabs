@@ -2,6 +2,7 @@ import { db } from '../db/connection.js';
 import PDFDocument from 'pdfkit';
 import fs from 'fs';
 import path from 'path';
+import { emailService } from './email.service.js';
 
 interface InvoiceData {
   orderId: number;
@@ -219,6 +220,11 @@ export async function createInvoice(orderId: number): Promise<number> {
     .where('id', '=', invoice.id)
     .execute();
 
+  // Send invoice available email asynchronously
+  sendInvoiceAvailableEmail(invoice.id, invoiceNumber, order.order_number, invoiceDate, dueDateString, parseFloat(total.toFixed(2)), order.customer_id).catch((error) =>
+    console.error('Failed to send invoice available email:', error)
+  );
+
   return invoice.id;
 }
 
@@ -349,4 +355,57 @@ export async function generateInvoicePDF(
 
     stream.on('error', reject);
   });
+}
+
+// Helper function for sending invoice available email
+async function sendInvoiceAvailableEmail(
+  invoiceId: number,
+  invoiceNumber: string,
+  orderNumber: string,
+  invoiceDate: string,
+  dueDate: string,
+  total: number,
+  customerId: number
+) {
+  try {
+    // Get customer and user email
+    const customer = await db
+      .selectFrom('customers')
+      .innerJoin('users', 'users.customer_id', 'customers.id')
+      .where('customers.id', '=', customerId)
+      .select([
+        'customers.contact_person_name',
+        'users.email',
+      ])
+      .executeTakeFirst();
+
+    if (!customer || !customer.email) {
+      return;
+    }
+
+    const formattedInvoiceDate = new Date(invoiceDate).toLocaleDateString('en-IN', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+
+    const formattedDueDate = new Date(dueDate).toLocaleDateString('en-IN', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+
+    await emailService.sendInvoiceAvailable({
+      to: customer.email,
+      customerName: customer.contact_person_name || 'Customer',
+      invoiceNumber,
+      orderNumber,
+      invoiceDate: formattedInvoiceDate,
+      dueDate: formattedDueDate,
+      total,
+      paymentStatus: 'unpaid',
+    });
+  } catch (error) {
+    console.error('Failed to send invoice available email:', error);
+  }
 }

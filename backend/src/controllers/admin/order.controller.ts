@@ -3,6 +3,7 @@ import { db } from '../../db/connection.js';
 import { sql } from 'kysely';
 import { z } from 'zod';
 import { createInvoice } from '../../services/invoice.service.js';
+import { emailService } from '../../services/email.service.js';
 
 const approveCreditSchema = z.object({
   approved: z.boolean(),
@@ -227,6 +228,11 @@ export async function updateOrderStatus(req: Request, res: Response) {
         console.error('Failed to auto-generate invoice:', invoiceError);
         // Don't fail the status update if invoice generation fails
       }
+
+      // Send shipped email to customer
+      sendOrderShippedEmail(parseInt(id), tracking_number).catch((error) =>
+        console.error('Failed to send shipped email:', error)
+      );
     }
 
     return res.json({ order: updatedOrder, message: 'Order status updated' });
@@ -536,5 +542,36 @@ export async function confirmBankTransfer(req: Request, res: Response) {
     return res.status(500).json({
       error: { code: 'INTERNAL_ERROR', message: 'Failed to confirm bank transfer' },
     });
+  }
+}
+
+// Helper function for sending shipped email
+async function sendOrderShippedEmail(orderId: number, trackingNumber: string) {
+  try {
+    // Get order and customer details
+    const order = await db
+      .selectFrom('orders')
+      .innerJoin('users', 'orders.user_id', 'users.id')
+      .leftJoin('customers', 'users.customer_id', 'customers.id')
+      .where('orders.id', '=', orderId)
+      .select([
+        'orders.order_number',
+        'users.email',
+        'customers.contact_person_name',
+      ])
+      .executeTakeFirst();
+
+    if (!order || !order.email) {
+      return;
+    }
+
+    await emailService.sendOrderShipped({
+      to: order.email,
+      customerName: order.contact_person_name || 'Customer',
+      orderNumber: order.order_number,
+      trackingNumber,
+    });
+  } catch (error) {
+    console.error('Failed to send order shipped email:', error);
   }
 }

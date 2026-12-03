@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import { db } from '../db/connection.js';
 import { sql } from 'kysely';
 import { calculateCartTotals } from '../utils/gst.js';
+import { emailService } from '../services/email.service.js';
 
 // Initialize Razorpay
 const razorpay = process.env.NODE_ENV === 'test'
@@ -235,6 +236,12 @@ export async function createOrder(req: Request, res: Response) {
           .where('user_id', '=', userId)
           .execute();
 
+        // Send emails asynchronously (don't await)
+        Promise.all([
+          sendOrderConfirmationEmail(order!.id, userId, cartItems, totals, orderNumber, payment_type),
+          sendNewOrderAdminEmail(order!.id, orderNumber, user.customer_id, totals.total, payment_type, cartItems.length),
+        ]).catch((error) => console.error('Failed to send emails:', error));
+
         return res.status(201).json({
           order_id: order!.id,
           order_number: orderNumber,
@@ -250,6 +257,11 @@ export async function createOrder(req: Request, res: Response) {
           .deleteFrom('cart_items')
           .where('user_id', '=', userId)
           .execute();
+
+        // Send credit review notification to admin asynchronously
+        sendCreditReviewAdminEmail(orderNumber, user.customer_id, totals.total, availableCredit).catch((error) =>
+          console.error('Failed to send credit review email:', error)
+        );
 
         return res.status(201).json({
           order_id: order!.id,
@@ -271,6 +283,12 @@ export async function createOrder(req: Request, res: Response) {
         .deleteFrom('cart_items')
         .where('user_id', '=', userId)
         .execute();
+
+      // Send emails asynchronously
+      Promise.all([
+        sendOrderConfirmationEmail(order!.id, userId, cartItems, totals, orderNumber, payment_type),
+        sendNewOrderAdminEmail(order!.id, orderNumber, user.customer_id, totals.total, payment_type, cartItems.length),
+      ]).catch((error) => console.error('Failed to send emails:', error));
 
       return res.status(201).json({
         order_id: order!.id,
@@ -384,6 +402,46 @@ export async function verifyPayment(req: Request, res: Response) {
 
     // Clear cart
     await db.deleteFrom('cart_items').where('user_id', '=', userId).execute();
+
+    // Send emails asynchronously
+    const orderItemsWithDetails = await db
+      .selectFrom('order_items')
+      .innerJoin('products', 'order_items.product_id', 'products.id')
+      .where('order_items.order_id', '=', order_id)
+      .select([
+        'order_items.quantity',
+        'order_items.unit_price',
+        'products.name',
+        'products.base_price',
+        'products.gst_rate',
+      ])
+      .execute();
+
+    const totals = {
+      subtotal: Number(order.subtotal),
+      gst: { total: Number(order.gst_amount) },
+      shipping: Number(order.shipping_charge),
+      total: Number(order.total),
+    };
+
+    Promise.all([
+      sendOrderConfirmationEmail(
+        order_id,
+        userId,
+        orderItemsWithDetails,
+        totals,
+        order.order_number,
+        order.payment_type
+      ),
+      sendNewOrderAdminEmail(
+        order_id,
+        order.order_number,
+        order.customer_id,
+        Number(order.total),
+        order.payment_type,
+        orderItemsWithDetails.length
+      ),
+    ]).catch((error) => console.error('Failed to send emails:', error));
 
     return res.json({
       success: true,
@@ -595,5 +653,108 @@ export async function reorderFromOrder(req: Request, res: Response) {
     return res.status(500).json({
       error: { code: 'INTERNAL_ERROR', message: 'Failed to reorder' },
     });
+  }
+}
+
+// Helper functions for sending emails
+async function sendOrderConfirmationEmail(
+  orderId: number,
+  userId: number,
+  cartItems: any[],
+  totals: any,
+  orderNumber: string,
+  paymentType: string
+) {
+  try {
+    // Get user email and customer name
+    const user = await db
+      .selectFrom('users')
+      .leftJoin('customers', 'users.customer_id', 'customers.id')
+      .where('users.id', '=', userId)
+      .select(['users.email', 'customers.contact_person_name'])
+      .executeTakeFirst();
+
+    if (!user || !user.email) {
+      return;
+    }
+
+    const orderDate = new Date().toLocaleDateString('en-IN', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+
+    await emailService.sendOrderConfirmation({
+      to: user.email,
+      customerName: user.contact_person_name || 'Customer',
+      orderNumber,
+      orderDate,
+      items: cartItems.map((item) => ({
+        name: item.name,
+        quantity: item.quantity,
+        price: Number(item.base_price || item.unit_price),
+      })),
+      subtotal: totals.subtotal,
+      gstAmount: totals.gst.total,
+      shippingCharge: totals.shipping,
+      total: totals.total,
+      paymentType,
+    });
+  } catch (error) {
+    console.error('Failed to send order confirmation email:', error);
+  }
+}
+
+async function sendNewOrderAdminEmail(
+  orderId: number,
+  orderNumber: string,
+  customerId: number,
+  total: number,
+  paymentType: string,
+  itemCount: number
+) {
+  try {
+    // Get customer name
+    const customer = await db
+      .selectFrom('customers')
+      .where('id', '=', customerId)
+      .select(['organization_name'])
+      .executeTakeFirst();
+
+    await emailService.sendNewOrderNotification({
+      orderNumber,
+      customerName: customer?.organization_name || 'Unknown',
+      total,
+      paymentType,
+      itemCount,
+    });
+  } catch (error) {
+    console.error('Failed to send new order admin email:', error);
+  }
+}
+
+async function sendCreditReviewAdminEmail(
+  orderNumber: string,
+  customerId: number,
+  orderTotal: number,
+  availableCredit: number
+) {
+  try {
+    // Get customer name
+    const customer = await db
+      .selectFrom('customers')
+      .where('id', '=', customerId)
+      .select(['organization_name'])
+      .executeTakeFirst();
+
+    await emailService.sendCreditReviewNotification({
+      orderNumber,
+      customerName: customer?.organization_name || 'Unknown',
+      orderTotal,
+      availableCredit,
+      overLimitAmount: orderTotal - availableCredit,
+    });
+  } catch (error) {
+    console.error('Failed to send credit review admin email:', error);
   }
 }
