@@ -445,49 +445,55 @@ export function HomePage() {
                 icon: FileText,
                 title: 'GST Compliant Invoicing',
                 desc: 'Automatic GST-compliant invoices with proper HSN codes, CGST/SGST breakdown for seamless accounting.',
-                color: 'from-teal-500 to-teal-600',
-                bgColor: 'bg-teal-100'
+                borderColor: '#0d9488',
+                bgColor: 'bg-teal-100',
+                iconColor: 'text-teal-600'
               },
               {
                 icon: CreditCard,
                 title: 'Flexible Credit Terms',
                 desc: 'Net 15/30/45 payment options for approved organizations. Focus on research, not paperwork.',
-                color: 'from-indigo-500 to-indigo-600',
-                bgColor: 'bg-indigo-100'
+                borderColor: '#4f46e5',
+                bgColor: 'bg-indigo-100',
+                iconColor: 'text-indigo-600'
               },
               {
                 icon: Truck,
                 title: 'Fast & Reliable Delivery',
                 desc: 'Same-day dispatch for in-stock items. Track orders in real-time with 24/7 customer support.',
-                color: 'from-emerald-500 to-emerald-600',
-                bgColor: 'bg-emerald-100'
+                borderColor: '#059669',
+                bgColor: 'bg-emerald-100',
+                iconColor: 'text-emerald-600'
               },
               {
                 icon: Shield,
                 title: 'Quality Assurance',
                 desc: 'All products from verified manufacturers. Certificates of Analysis (CoA) available on request.',
-                color: 'from-purple-500 to-purple-600',
-                bgColor: 'bg-purple-100'
+                borderColor: '#9333ea',
+                bgColor: 'bg-purple-100',
+                iconColor: 'text-purple-600'
               },
               {
                 icon: TrendingUp,
                 title: 'Bulk Order Benefits',
                 desc: 'Special pricing for bulk orders. CSV import for quick ordering. Dedicated account manager.',
-                color: 'from-orange-500 to-orange-600',
-                bgColor: 'bg-orange-100'
+                borderColor: '#f97316',
+                bgColor: 'bg-orange-100',
+                iconColor: 'text-orange-600'
               },
               {
                 icon: Clock,
                 title: 'Quick Reordering',
                 desc: 'Save favorite products. Reorder from past orders with one click. Order templates available.',
-                color: 'from-pink-500 to-pink-600',
-                bgColor: 'bg-pink-100'
+                borderColor: '#ec4899',
+                bgColor: 'bg-pink-100',
+                iconColor: 'text-pink-600'
               }
             ].map((feature, index) => (
-              <Card key={index} className="relative overflow-hidden hover:shadow-xl transition-all group border-t-4 h-full" style={{ borderTopColor: feature.color.split(' ')[1] }}>
+              <Card key={index} className="relative overflow-hidden hover:shadow-xl transition-all group border-t-4 h-full" style={{ borderTopColor: feature.borderColor }}>
                 <CardContent className="p-6 flex flex-col h-full">
                   <div className={`w-14 h-14 ${feature.bgColor} rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                    <feature.icon className="w-7 h-7 text-teal-600" />
+                    <feature.icon className={`w-7 h-7 ${feature.iconColor}`} />
                   </div>
                   <h3 className="text-lg font-bold text-gray-900 mb-2">{feature.title}</h3>
                   <p className="text-sm text-gray-600 leading-relaxed flex-grow">{feature.desc}</p>
@@ -516,26 +522,29 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Credit Account CTA - Enhanced */}
-      <section className="py-20 bg-gradient-to-br from-amber-400 via-orange-500 to-amber-500 relative overflow-hidden">
-        {/* Background pattern */}
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-0 left-0 w-full h-full" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '30px 30px' }}></div>
+      {/* Credit Account CTA - Elegant Version */}
+      <section className="py-20 bg-gradient-to-br from-teal-50 via-indigo-50 to-teal-50 relative overflow-hidden">
+        {/* Subtle decorative elements */}
+        <div className="absolute inset-0 opacity-50">
+          <div className="absolute top-10 right-10 w-72 h-72 bg-gradient-to-br from-amber-200/30 to-orange-200/30 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-10 left-10 w-72 h-72 bg-gradient-to-br from-teal-200/30 to-indigo-200/30 rounded-full blur-3xl"></div>
         </div>
 
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="bg-white/10 backdrop-blur-md rounded-3xl p-10 md:p-16 border border-white/20 shadow-2xl">
-            <div className="inline-flex items-center justify-center w-20 h-20 bg-white rounded-full mb-6">
-              <CreditCard className="w-10 h-10 text-amber-600" />
+        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-white rounded-3xl p-10 md:p-16 shadow-2xl border border-gray-200">
+            <div className="text-center mb-10">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-teal-100 to-indigo-100 rounded-2xl mb-6">
+                <CreditCard className="w-8 h-8 text-teal-600" />
+              </div>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                Ready to Open a Credit Account?
+              </h2>
+              <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+                Get flexible payment terms and streamline your procurement process
+              </p>
             </div>
-            <h2 className="text-3xl md:text-5xl font-bold text-white mb-6">
-              Ready to Open a Credit Account?
-            </h2>
-            <p className="text-xl md:text-2xl text-amber-50 mb-10 max-w-3xl mx-auto">
-              Get flexible payment terms and streamline your procurement process
-            </p>
 
-            <div className="grid md:grid-cols-2 gap-6 mb-10 max-w-3xl mx-auto text-left">
+            <div className="grid md:grid-cols-2 gap-4 mb-10 max-w-3xl mx-auto">
               {[
                 'Net 15/30/45 payment terms',
                 'GST-compliant invoices',
@@ -544,21 +553,21 @@ export function HomePage() {
                 'Quick approval process',
                 'Priority customer support'
               ].map((benefit, index) => (
-                <div key={index} className="flex items-start gap-3 text-white">
-                  <CheckCircle2 className="w-6 h-6 text-amber-200 flex-shrink-0 mt-1" />
-                  <span className="text-lg">{benefit}</span>
+                <div key={index} className="flex items-start gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-teal-500 flex-shrink-0 mt-0.5" />
+                  <span className="text-gray-700">{benefit}</span>
                 </div>
               ))}
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" asChild className="bg-white text-amber-600 hover:bg-amber-50 shadow-xl px-10 text-lg h-14">
+              <Button size="lg" asChild className="bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-700 hover:to-teal-600 text-white shadow-lg px-8">
                 <Link to="/register">
                   Apply for Credit Account
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Link>
               </Button>
-              <Button size="lg" variant="outline" asChild className="border-2 border-white text-white hover:bg-white/10 backdrop-blur-sm px-10 text-lg h-14">
+              <Button size="lg" variant="outline" asChild className="border-2 border-teal-600 text-teal-700 hover:bg-teal-50">
                 <Link to="/contact">
                   <MessageCircle className="w-5 h-5 mr-2" />
                   Talk to Sales
