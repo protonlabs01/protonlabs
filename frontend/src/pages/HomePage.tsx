@@ -121,7 +121,7 @@ export function HomePage() {
             </h1>
 
             {/* Subheading */}
-            <p className="text-xl text-teal-50 mb-10 max-w-3xl mx-auto">
+            <p className="text-xl text-primary-50 mb-10 max-w-3xl mx-auto">
               Premium quality chemicals, reagents, and lab equipment with GST-compliant invoicing,
               credit accounts, and same-day shipping across India.
             </p>
@@ -164,19 +164,19 @@ export function HomePage() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
               <div className="text-center">
                 <div className="text-3xl font-bold text-white mb-1">10,000+</div>
-                <div className="text-sm text-blue-100">Products</div>
+                <div className="text-sm text-primary-100">Products</div>
               </div>
               <div className="text-center">
                 <div className="text-3xl font-bold text-white mb-1">500+</div>
-                <div className="text-sm text-blue-100">Customers</div>
+                <div className="text-sm text-primary-100">Customers</div>
               </div>
               <div className="text-center">
                 <div className="text-3xl font-bold text-white mb-1">24/7</div>
-                <div className="text-sm text-blue-100">Support</div>
+                <div className="text-sm text-primary-100">Support</div>
               </div>
               <div className="text-center">
                 <div className="text-3xl font-bold text-white mb-1">Same Day</div>
-                <div className="text-sm text-blue-100">Shipping</div>
+                <div className="text-sm text-primary-100">Shipping</div>
               </div>
             </div>
           </div>
@@ -198,21 +198,21 @@ export function HomePage() {
                 to={`/products?category=${category.id}`}
                 className="group"
               >
-                <Card className="hover:shadow-xl hover:border-blue-400 transition-all duration-300 hover:scale-[1.02]">
+                <Card className="hover:shadow-xl hover:border-primary-400 transition-all duration-300 hover:scale-[1.02]">
                   <CardContent className="p-6">
                     <div className="flex items-center gap-4">
-                      <div className="w-16 h-16 bg-gradient-to-br from-blue-100 to-cyan-100 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
-                        <Package className="w-8 h-8 text-blue-600" />
+                      <div className="w-16 h-16 bg-gradient-to-br from-blue-100 to-secondary-100 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <Package className="w-8 h-8 text-primary-600" />
                       </div>
                       <div className="flex-1">
-                        <h3 className="text-lg font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
+                        <h3 className="text-lg font-semibold text-gray-900 group-hover:text-primary-600 transition-colors">
                           {category.name}
                         </h3>
                         <p className="text-sm text-gray-500 mt-1">
                           Explore products
                         </p>
                       </div>
-                      <ArrowRight className="w-5 h-5 text-gray-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all" />
+                      <ArrowRight className="w-5 h-5 text-gray-400 group-hover:text-primary-600 group-hover:translate-x-1 transition-all" />
                     </div>
                   </CardContent>
                 </Card>
@@ -261,10 +261,10 @@ export function HomePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {/* Feature 1 */}
-            <Card className="border-t-4 border-t-blue-600">
+            <Card className="border-t-4 border-t-primary-600">
               <CardContent className="p-6">
-                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
-                  <FileText className="w-6 h-6 text-blue-600" />
+                <div className="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center mb-4">
+                  <FileText className="w-6 h-6 text-primary-600" />
                 </div>
                 <h3 className="text-xl font-semibold text-gray-900 mb-2">GST Compliant Invoicing</h3>
                 <p className="text-gray-600">
@@ -274,10 +274,10 @@ export function HomePage() {
             </Card>
 
             {/* Feature 2 */}
-            <Card className="border-t-4 border-t-cyan-600">
+            <Card className="border-t-4 border-t-secondary-600">
               <CardContent className="p-6">
-                <div className="w-12 h-12 bg-cyan-100 rounded-lg flex items-center justify-center mb-4">
-                  <CreditCard className="w-6 h-6 text-cyan-600" />
+                <div className="w-12 h-12 bg-secondary-100 rounded-lg flex items-center justify-center mb-4">
+                  <CreditCard className="w-6 h-6 text-secondary-600" />
                 </div>
                 <h3 className="text-xl font-semibold text-gray-900 mb-2">Credit Account Options</h3>
                 <p className="text-gray-600">
@@ -342,13 +342,13 @@ export function HomePage() {
       </section>
 
       {/* Credit Account CTA */}
-      <section className="py-16 bg-gradient-to-r from-blue-600 to-cyan-600">
+      <section className="py-16 bg-gradient-to-r from-primary-600 to-secondary-600">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 md:p-12">
             <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
               Ready to Open a Credit Account?
             </h2>
-            <p className="text-xl text-blue-100 mb-8">
+            <p className="text-xl text-primary-100 mb-8">
               Get flexible payment terms and streamline your procurement process
             </p>
             <ul className="text-left max-w-2xl mx-auto mb-8 space-y-3">
@@ -360,7 +360,7 @@ export function HomePage() {
                 'Quick approval for verified organizations'
               ].map((benefit, index) => (
                 <li key={index} className="flex items-start gap-3 text-white">
-                  <CheckCircle2 className="w-6 h-6 text-cyan-300 flex-shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-6 h-6 text-secondary-300 flex-shrink-0 mt-0.5" />
                   <span>{benefit}</span>
                 </li>
               ))}

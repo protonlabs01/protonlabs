@@ -44,7 +44,7 @@ export function ProductCard({ product, onQuickAdd }: ProductCardProps) {
     >
       <Link to={`/products/${product.id}`} className="block">
         {/* Product Image Placeholder */}
-        <div className="relative aspect-square bg-gradient-to-br from-primary-50 via-secondary-50 to-teal-100 overflow-hidden">
+        <div className="relative aspect-square bg-gradient-to-br from-primary-50 via-secondary-50 to-primary-100 overflow-hidden">
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="w-24 h-24 opacity-20">
               <svg viewBox="0 0 24 24" fill="none" className="w-full h-full text-primary-400">

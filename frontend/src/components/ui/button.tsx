@@ -9,7 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-gradient-to-r from-accent-600 to-coral-500 text-white hover:from-accent-700 hover:to-coral-600 shadow-md hover:shadow-xl hover:scale-105 focus-visible:ring-accent-500",
+        default: "bg-gradient-to-r from-accent-600 to-accent-500 text-white hover:from-accent-700 hover:to-accent-600 shadow-md hover:shadow-xl hover:scale-105 focus-visible:ring-accent-500",
         primary: "bg-gradient-to-r from-primary-600 to-primary-500 text-white hover:from-primary-700 hover:to-primary-600 shadow-md hover:shadow-lg focus-visible:ring-primary-500",
         secondary: "bg-gradient-to-r from-secondary-500 to-secondary-600 text-white hover:from-secondary-600 hover:to-secondary-700 shadow-md hover:shadow-lg focus-visible:ring-secondary-500",
         destructive:
@@ -18,7 +18,7 @@ const buttonVariants = cva(
           "border-2 border-primary-600 bg-white hover:bg-primary-50 text-primary-700 hover:border-primary-700 focus-visible:ring-primary-500",
         outlineSecondary:
           "border-2 border-secondary-500 bg-white hover:bg-secondary-50 text-secondary-700 hover:border-secondary-600 focus-visible:ring-secondary-500",
-        ghost: "hover:bg-teal-50 hover:text-primary-700",
+        ghost: "hover:bg-primary-50 hover:text-primary-700",
         link: "text-primary-600 underline-offset-4 hover:underline hover:text-primary-700",
       },
       size: {
