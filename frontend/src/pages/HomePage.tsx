@@ -202,12 +202,6 @@ export function HomePage() {
           </div>
         </div>
 
-        {/* Wave divider */}
-        <div className="absolute bottom-0 left-0 right-0">
-          <svg viewBox="0 0 1440 120" className="w-full h-16 fill-white">
-            <path d="M0,64L80,69.3C160,75,320,85,480,80C640,75,800,53,960,48C1120,43,1280,53,1360,58.7L1440,64L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z"></path>
-          </svg>
-        </div>
       </section>
 
       {/* Quick Actions Bar - New Section */}
@@ -238,49 +232,51 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Industry Solutions - New Section */}
-      <section className="py-20 bg-white">
+      {/* Industry Solutions - Compact Version */}
+      <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
+          <div className="text-center mb-12">
             <Badge className="mb-4 bg-gradient-to-r from-teal-600 to-indigo-600 text-white">Solutions by Industry</Badge>
             <h2 className="text-4xl font-bold text-gray-900 mb-4">Tailored for Your Needs</h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Specialized product selections and support for different research sectors
-            </p>
+            <p className="text-lg text-gray-600">Specialized support for different research sectors</p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8 mb-12">
+          <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto">
             {[
               {
                 title: 'Research Laboratories',
                 desc: 'High-purity chemicals and reagents for academic and industrial research',
-                features: ['Pure grade chemicals', 'Custom synthesis', 'Analytical standards', 'Research support'],
+                features: ['Pure grade chemicals', 'Custom synthesis', 'Analytical standards'],
                 image: '🔬',
                 color: 'from-teal-500 to-teal-600'
               },
               {
                 title: 'Clinical & Diagnostic Labs',
                 desc: 'FDA-approved reagents and equipment for medical diagnostics',
-                features: ['Diagnostic kits', 'Quality control', 'Compliance docs', 'Technical training'],
+                features: ['Diagnostic kits', 'Quality control', 'Compliance docs'],
                 image: '🏥',
                 color: 'from-indigo-500 to-indigo-600'
               }
             ].map((solution, index) => (
-              <Card key={index} className="overflow-hidden hover:shadow-2xl transition-all border-2 hover:border-teal-300 group">
-                <div className={`h-2 bg-gradient-to-r ${solution.color}`}></div>
-                <CardContent className="p-8">
-                  <div className="text-6xl mb-4">{solution.image}</div>
-                  <h3 className="text-2xl font-bold text-gray-900 mb-3 group-hover:text-teal-600 transition">{solution.title}</h3>
-                  <p className="text-gray-600 mb-6">{solution.desc}</p>
-                  <ul className="space-y-2 mb-6">
+              <Card key={index} className="overflow-hidden hover:shadow-xl transition-all border-2 hover:border-teal-300 group h-full">
+                <div className={`h-1.5 bg-gradient-to-r ${solution.color}`}></div>
+                <CardContent className="p-6">
+                  <div className="flex items-start gap-4 mb-4">
+                    <div className="text-4xl">{solution.image}</div>
+                    <div className="flex-1">
+                      <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-teal-600 transition">{solution.title}</h3>
+                      <p className="text-sm text-gray-600">{solution.desc}</p>
+                    </div>
+                  </div>
+                  <ul className="space-y-2 mb-4">
                     {solution.features.map((feature, idx) => (
-                      <li key={idx} className="flex items-center gap-2 text-gray-700">
-                        <CheckCircle2 className="w-5 h-5 text-teal-500 flex-shrink-0" />
+                      <li key={idx} className="flex items-center gap-2 text-sm text-gray-700">
+                        <CheckCircle2 className="w-4 h-4 text-teal-500 flex-shrink-0" />
                         <span>{feature}</span>
                       </li>
                     ))}
                   </ul>
-                  <Button variant="outline" className="w-full border-2 border-teal-600 text-teal-700 hover:bg-teal-50">
+                  <Button variant="outline" size="sm" className="w-full border-2 border-teal-600 text-teal-700 hover:bg-teal-50">
                     Explore Solutions
                     <ArrowRight className="ml-2 w-4 h-4" />
                   </Button>
@@ -291,36 +287,42 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Featured Categories - Redesigned */}
-      <section className="py-20 bg-gradient-to-b from-gray-50 to-white">
+      {/* Featured Categories */}
+      <section className="py-16 bg-gradient-to-b from-gray-50 to-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold text-gray-900 mb-4">Shop by Category</h2>
-            <p className="text-xl text-gray-600">Browse our extensive range of laboratory supplies</p>
+            <p className="text-lg text-gray-600">Browse our extensive range of laboratory supplies</p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {categories.map((category) => (
               <Link
                 key={category.id}
                 to={`/products?category=${category.id}`}
                 className="group"
               >
-                <Card className="text-center hover:shadow-xl hover:scale-105 transition-all duration-300 border-2 hover:border-teal-400">
+                <Card className="hover:shadow-xl hover:border-teal-500 transition-all duration-300 hover:scale-[1.02] h-full">
                   <CardContent className="p-6">
-                    <div className="w-16 h-16 mx-auto bg-gradient-to-br from-teal-100 to-indigo-100 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                      <Package className="w-8 h-8 text-teal-600" />
+                    <div className="flex items-center gap-4">
+                      <div className="w-14 h-14 bg-gradient-to-br from-teal-100 to-indigo-100 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0">
+                        <Package className="w-7 h-7 text-teal-600" />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="text-lg font-semibold text-gray-900 group-hover:text-teal-600 transition">
+                          {category.name}
+                        </h3>
+                        <p className="text-sm text-gray-500 mt-1">Explore products</p>
+                      </div>
+                      <ArrowRight className="w-5 h-5 text-gray-400 group-hover:text-teal-600 group-hover:translate-x-1 transition-all flex-shrink-0" />
                     </div>
-                    <h3 className="font-semibold text-gray-900 group-hover:text-teal-600 transition text-sm">
-                      {category.name}
-                    </h3>
                   </CardContent>
                 </Card>
               </Link>
             ))}
           </div>
 
-          <div className="text-center mt-10">
+          <div className="text-center mt-8">
             <Button size="lg" variant="outline" asChild className="border-2 border-teal-600 text-teal-700 hover:bg-teal-50">
               <Link to="/products">
                 View All Categories
@@ -482,13 +484,13 @@ export function HomePage() {
                 bgColor: 'bg-pink-100'
               }
             ].map((feature, index) => (
-              <Card key={index} className="relative overflow-hidden hover:shadow-2xl transition-all group border-t-4" style={{ borderTopColor: feature.color.split(' ')[1] }}>
-                <CardContent className="p-8">
-                  <div className={`w-16 h-16 ${feature.bgColor} rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform`}>
-                    <feature.icon className={`w-8 h-8 bg-gradient-to-br ${feature.color} bg-clip-text text-transparent`} style={{ WebkitTextFillColor: 'transparent', WebkitBackgroundClip: 'text' }} />
+              <Card key={index} className="relative overflow-hidden hover:shadow-xl transition-all group border-t-4 h-full" style={{ borderTopColor: feature.color.split(' ')[1] }}>
+                <CardContent className="p-6 flex flex-col h-full">
+                  <div className={`w-14 h-14 ${feature.bgColor} rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
+                    <feature.icon className="w-7 h-7 text-teal-600" />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-3">{feature.title}</h3>
-                  <p className="text-gray-600 leading-relaxed">{feature.desc}</p>
+                  <h3 className="text-lg font-bold text-gray-900 mb-2">{feature.title}</h3>
+                  <p className="text-sm text-gray-600 leading-relaxed flex-grow">{feature.desc}</p>
                 </CardContent>
               </Card>
             ))}
