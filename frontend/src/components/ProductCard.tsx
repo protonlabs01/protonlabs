@@ -1,62 +1,135 @@
 import { Link } from 'react-router-dom';
+import { Heart, ShoppingCart } from 'lucide-react';
 import { Product } from '../services/product.service';
+import { Card, CardContent } from './ui/card';
+import { Badge } from './ui/badge';
+import { Button } from './ui/button';
 import { FavoriteButton } from './FavoriteButton';
+import { useState } from 'react';
+import { cartService } from '../services/cart.service';
 
 interface ProductCardProps {
   product: Product;
+  onQuickAdd?: (productId: number) => void;
 }
 
-export function ProductCard({ product }: ProductCardProps) {
-  return (
-    <div className="relative bg-white border border-gray-200 rounded-lg hover:shadow-lg transition-shadow duration-200">
-      {/* Favorite Button - Top Right */}
-      <div className="absolute top-2 right-2 z-10">
-        <FavoriteButton productId={product.id} />
-      </div>
+export function ProductCard({ product, onQuickAdd }: ProductCardProps) {
+  const [isHovered, setIsHovered] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);
 
+  const handleQuickAdd = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!product.in_stock) return;
+
+    setIsAdding(true);
+    try {
+      await cartService.addToCart(product.id, 1);
+      if (onQuickAdd) {
+        onQuickAdd(product.id);
+      }
+    } catch (error) {
+      console.error('Failed to add to cart:', error);
+    } finally {
+      setIsAdding(false);
+    }
+  };
+
+  return (
+    <Card
+      className="group relative overflow-hidden hover:shadow-xl hover:border-primary-300 transition-all duration-300 hover:scale-[1.02]"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
       <Link to={`/products/${product.id}`} className="block">
-        <div className="p-5">
-          <div className="flex justify-between items-start mb-3 pr-8">
-            <h3 className="text-lg font-semibold text-gray-900 line-clamp-2 flex-1">
-              {product.name}
-            </h3>
+        {/* Product Image Placeholder */}
+        <div className="relative aspect-square bg-gradient-to-br from-primary-50 to-primary-100 overflow-hidden">
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="w-24 h-24 opacity-20">
+              <svg viewBox="0 0 24 24" fill="none" className="w-full h-full text-primary-400">
+                <path d="M20 7h-4V5c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zM10 5h4v2h-4V5zm10 15H4V9h16v11z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+
+          {/* Status Badges */}
+          <div className="absolute top-2 right-2 flex flex-col gap-1">
             {product.low_stock && (
-              <span className="ml-2 px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-800 rounded">
+              <Badge variant="warning" className="shadow-sm">
                 Low Stock
-              </span>
+              </Badge>
+            )}
+            {!product.in_stock && (
+              <Badge variant="error" className="shadow-sm">
+                Out of Stock
+              </Badge>
             )}
           </div>
 
-        <p className="text-sm text-gray-600 mb-2">{product.manufacturer}</p>
-        <p className="text-sm text-gray-500 mb-4">{product.pack_size}</p>
+          {/* Favorite Button */}
+          <div className={`absolute top-2 left-2 transition-opacity duration-200 ${isHovered ? 'opacity-100' : 'opacity-0'}`}>
+            <FavoriteButton productId={product.id} />
+          </div>
+        </div>
 
-        <div className="flex justify-between items-center mb-3">
-          <div>
-            <p className="text-sm text-gray-500">Base Price</p>
-            <p className="text-xl font-bold text-blue-600">
+        {/* Product Info */}
+        <CardContent className="p-4">
+          {/* Manufacturer */}
+          <p className="text-xs text-gray-500 mb-1 uppercase tracking-wide font-medium">
+            {product.manufacturer}
+          </p>
+
+          {/* Product Name */}
+          <h3 className="font-semibold text-gray-900 line-clamp-2 mb-2 min-h-[2.5rem] group-hover:text-primary-600 transition-colors">
+            {product.name}
+          </h3>
+
+          {/* Pack Size & SKU */}
+          <div className="flex items-center justify-between text-xs text-gray-600 mb-3">
+            <span className="font-medium">{product.pack_size}</span>
+            <span className="font-mono text-gray-500">{product.sku}</span>
+          </div>
+
+          {/* Price */}
+          <div className="flex items-baseline gap-2 mb-3">
+            <span className="text-2xl font-bold text-gray-900">
               ₹{Number(product.base_price).toFixed(2)}
-            </p>
+            </span>
+            <span className="text-xs text-gray-500">+ GST</span>
           </div>
-          <div className="text-right">
-            <p className="text-sm text-gray-500">With GST ({product.gst_rate}%)</p>
-            <p className="text-lg font-semibold text-gray-900">
-              ₹{product.price_with_gst.toFixed(2)}
-            </p>
-          </div>
-        </div>
 
-        <div className="flex justify-between items-center">
-          <span className="text-sm text-gray-600">HSN: {product.hsn_code}</span>
-          <span
-            className={`text-sm font-medium ${
-              product.in_stock ? 'text-green-600' : 'text-red-600'
-            }`}
-          >
-            {product.in_stock ? 'In Stock' : 'Out of Stock'}
-          </span>
-        </div>
-        </div>
+          {/* Price with GST - Smaller */}
+          <div className="text-xs text-gray-600 mb-3 pb-3 border-b border-gray-100">
+            <span className="font-medium">₹{product.price_with_gst.toFixed(2)}</span>
+            <span className="text-gray-500"> (incl. {product.gst_rate}% GST)</span>
+          </div>
+
+          {/* Footer - HSN & Stock Status */}
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-gray-500 font-mono">HSN: {product.hsn_code}</span>
+            <Badge
+              variant={product.in_stock ? "success" : "error"}
+              className="text-xs"
+            >
+              {product.in_stock ? 'In Stock' : 'Out of Stock'}
+            </Badge>
+          </div>
+
+          {/* Quick Add Button - Shows on Hover */}
+          <div className={`mt-3 transition-all duration-200 ${isHovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}>
+            <Button
+              size="sm"
+              className="w-full"
+              onClick={handleQuickAdd}
+              disabled={!product.in_stock || isAdding}
+            >
+              <ShoppingCart className="w-4 h-4 mr-2" />
+              {isAdding ? 'Adding...' : 'Quick Add'}
+            </Button>
+          </div>
+        </CardContent>
       </Link>
-    </div>
+    </Card>
   );
 }
