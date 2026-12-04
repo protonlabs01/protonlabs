@@ -822,7 +822,7 @@ export function HomePage() {
                     <ArrowRight className="ml-2 w-5 h-5" />
                   </Link>
                 </Button>
-                <Button size="lg" variant="outline" asChild className="border-2 border-gray-700 text-white hover:bg-gray-800">
+                <Button size="lg" variant="outline" asChild className="border-2 border-teal-500 text-teal-400 hover:bg-teal-500/10 hover:border-teal-400">
                   <Link to="/contact">
                     <MessageCircle className="w-5 h-5 mr-2" />
                     Contact Sales
@@ -921,7 +921,7 @@ export function HomePage() {
 
             <div>
               <h4 className="text-white font-semibold mb-4 text-lg">Contact</h4>
-              <ul className="space-y-3 text-sm mb-6">
+              <ul className="space-y-3 text-sm">
                 <li className="flex items-center gap-2">
                   <MessageCircle className="w-4 h-4 text-teal-400" />
                   <span>24/7 Support</span>
@@ -930,13 +930,6 @@ export function HomePage() {
                 <li><a href="mailto:support@protonlabs.com" className="hover:text-teal-400 transition">support@protonlabs.com</a></li>
                 <li className="text-gray-500 text-xs">Monday - Saturday<br />9:00 AM - 6:00 PM IST</li>
               </ul>
-              <Link
-                to="/contact"
-                className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-700 hover:to-teal-600 text-white font-medium px-4 py-2.5 rounded-lg transition-all shadow-md hover:shadow-lg w-full"
-              >
-                <MessageCircle className="w-4 h-4" />
-                <span>Contact Sales</span>
-              </Link>
             </div>
           </div>
 
