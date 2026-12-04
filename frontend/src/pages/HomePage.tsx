@@ -921,7 +921,7 @@ export function HomePage() {
 
             <div>
               <h4 className="text-white font-semibold mb-4 text-lg">Contact</h4>
-              <ul className="space-y-3 text-sm">
+              <ul className="space-y-3 text-sm mb-6">
                 <li className="flex items-center gap-2">
                   <MessageCircle className="w-4 h-4 text-teal-400" />
                   <span>24/7 Support</span>
@@ -930,6 +930,12 @@ export function HomePage() {
                 <li><a href="mailto:support@protonlabs.com" className="hover:text-teal-400 transition">support@protonlabs.com</a></li>
                 <li className="text-gray-500 text-xs">Monday - Saturday<br />9:00 AM - 6:00 PM IST</li>
               </ul>
+              <Button asChild className="bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-700 hover:to-teal-600 text-white w-full">
+                <Link to="/contact">
+                  <MessageCircle className="w-4 h-4 mr-2" />
+                  Contact Sales
+                </Link>
+              </Button>
             </div>
           </div>
 
