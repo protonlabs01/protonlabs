@@ -65,7 +65,7 @@ export function HomePage() {
       <header className="bg-white/95 backdrop-blur-sm shadow-sm sticky top-0 z-50 border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
-            <Link to="/" className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
+            <Link to="/" className="text-2xl font-bold bg-gradient-to-r from-primary-600 via-secondary-500 to-accent-600 bg-clip-text text-transparent">
               ProtonLabs
             </Link>
             <div className="flex items-center gap-4">
@@ -96,17 +96,18 @@ export function HomePage() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-blue-600 via-blue-700 to-cyan-600">
-        {/* Decorative elements */}
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-0 left-0 w-96 h-96 bg-white rounded-full blur-3xl"></div>
-          <div className="absolute bottom-0 right-0 w-96 h-96 bg-cyan-300 rounded-full blur-3xl"></div>
+      <section className="relative overflow-hidden bg-gradient-to-br from-primary-600 via-secondary-600 to-primary-700">
+        {/* Decorative glows */}
+        <div className="absolute inset-0 opacity-30">
+          <div className="absolute top-0 left-1/4 w-96 h-96 bg-secondary-400 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-accent-500 rounded-full blur-3xl"></div>
+          <div className="absolute top-1/2 right-0 w-96 h-96 bg-primary-400 rounded-full blur-3xl"></div>
         </div>
 
         <div className="relative max-w-7xl mx-auto px-4 py-20 sm:px-6 lg:px-8 lg:py-32">
           <div className="text-center">
             {/* Badge */}
-            <Badge className="mb-6 bg-white/20 text-white border-white/30 backdrop-blur-sm">
+            <Badge className="mb-6 bg-gradient-to-r from-accent-600 to-secondary-500 text-white border-0 shadow-lg">
               Trusted by 500+ Labs & Hospitals
             </Badge>
 
@@ -114,13 +115,13 @@ export function HomePage() {
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6">
               Laboratory Supplies for
               <br />
-              <span className="bg-gradient-to-r from-cyan-200 to-white bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-accent-300 via-white to-secondary-200 bg-clip-text text-transparent">
                 Research Excellence
               </span>
             </h1>
 
             {/* Subheading */}
-            <p className="text-xl text-blue-100 mb-10 max-w-3xl mx-auto">
+            <p className="text-xl text-teal-50 mb-10 max-w-3xl mx-auto">
               Premium quality chemicals, reagents, and lab equipment with GST-compliant invoicing,
               credit accounts, and same-day shipping across India.
             </p>
@@ -148,13 +149,13 @@ export function HomePage() {
 
             {/* CTA Buttons */}
             <div className="flex flex-wrap justify-center gap-4 mb-12">
-              <Button size="lg" variant="secondary" asChild className="shadow-lg">
+              <Button size="lg" asChild className="shadow-xl hover:shadow-2xl">
                 <Link to="/products">
                   Browse 10,000+ Products
                   <ArrowRight className="ml-2 w-4 h-4" />
                 </Link>
               </Button>
-              <Button size="lg" variant="outline" asChild className="bg-white/10 text-white border-white/30 hover:bg-white/20 backdrop-blur-sm">
+              <Button size="lg" variant="outline" asChild className="bg-white/95 text-primary-700 border-white hover:bg-white backdrop-blur-sm">
                 <Link to="/register">Request Credit Account</Link>
               </Button>
             </div>
@@ -364,7 +365,7 @@ export function HomePage() {
                 </li>
               ))}
             </ul>
-            <Button size="lg" variant="secondary" asChild className="shadow-xl">
+            <Button size="lg" asChild className="shadow-xl hover:shadow-2xl">
               <Link to="/register">
                 Apply for Credit Account
                 <ArrowRight className="ml-2 w-4 h-4" />

@@ -96,7 +96,7 @@ export function ProductsPage() {
       <header className="bg-white/95 backdrop-blur-sm shadow-sm sticky top-0 z-50 border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-6">
-            <Link to="/" className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent whitespace-nowrap">
+            <Link to="/" className="text-2xl font-bold bg-gradient-to-r from-primary-600 via-secondary-500 to-accent-600 bg-clip-text text-transparent whitespace-nowrap">
               ProtonLabs
             </Link>
             <div className="flex-1 max-w-2xl">
@@ -107,11 +107,16 @@ export function ProductsPage() {
               <Button variant="ghost" asChild>
                 <Link to="/dashboard">Dashboard</Link>
               </Button>
-              {!user && (
-                <Button variant="outline" asChild>
-                  <Link to="/login">Login</Link>
-                </Button>
-              )}
+              {!user ? (
+                <>
+                  <Button variant="ghost" asChild>
+                    <Link to="/login">Login</Link>
+                  </Button>
+                  <Button asChild>
+                    <Link to="/register">Get Started</Link>
+                  </Button>
+                </>
+              ) : null}
             </div>
           </div>
         </div>

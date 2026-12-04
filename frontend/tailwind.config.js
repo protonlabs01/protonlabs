@@ -7,32 +7,45 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Primary color palette - Scientific Blue
+        // Primary color palette - Scientific Teal
         primary: {
-          50: '#E6F2FF',
-          100: '#CCE5FF',
-          200: '#99CBFF',
-          300: '#66B0FF',
-          400: '#3396FF',
-          500: '#0066CC', // Main brand color
-          600: '#0052A3',
-          700: '#003D7A',
-          800: '#002952',
-          900: '#001A33',
-          950: '#000D1A',
+          50: '#F0FDFA',
+          100: '#CCFBF1',
+          200: '#99F6E4',
+          300: '#5EEAD4',
+          400: '#2DD4BF',
+          500: '#14B8A6',
+          600: '#0D9488', // Main brand color - Teal
+          700: '#0F766E',
+          800: '#115E59',
+          900: '#134E4A',
+          950: '#042F2E',
         },
-        // Accent color - Precision Teal
+        // Secondary color - Sophisticated Indigo
+        secondary: {
+          50: '#EEF2FF',
+          100: '#E0E7FF',
+          200: '#C7D2FE',
+          300: '#A5B4FC',
+          400: '#818CF8',
+          500: '#6366F1', // Main secondary - Indigo
+          600: '#4F46E5',
+          700: '#4338CA',
+          800: '#3730A3',
+          900: '#312E81',
+        },
+        // Accent color - Warm Coral
         accent: {
-          50: '#E6F7F7',
-          100: '#CCEFEF',
-          200: '#99DFDF',
-          300: '#66CFCF',
-          400: '#33BFBF',
-          500: '#00AFAF',
-          600: '#008C8C',
-          700: '#006969',
-          800: '#004646',
-          900: '#002323',
+          50: '#FEF2F2',
+          100: '#FEE2E2',
+          200: '#FECACA',
+          300: '#FCA5A5',
+          400: '#F87171',
+          500: '#EF4444',
+          600: '#F97066', // Main accent - Coral
+          700: '#DC2626',
+          800: '#B91C1C',
+          900: '#991B1B',
         },
         // Status colors
         status: {
