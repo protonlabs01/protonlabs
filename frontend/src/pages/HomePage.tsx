@@ -2,13 +2,11 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Search,
-  ShoppingCart,
   Truck,
   FileText,
   CreditCard,
   Shield,
   Clock,
-  CheckCircle2,
   ArrowRight,
   TrendingUp,
   Users,
@@ -95,7 +93,7 @@ export function HomePage() {
               </div>
               <div className="flex items-center gap-4">
                 {user ? (
-                  <span className="text-gray-700">Welcome, {user.name}</span>
+                  <span className="text-gray-700">Welcome, {user.email}</span>
                 ) : (
                   <>
                     <Link to="/login" className="hover:text-teal-600 transition">Login</Link>

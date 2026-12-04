@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Heart, ShoppingCart } from 'lucide-react';
+import { ShoppingCart } from 'lucide-react';
 import { Product } from '../services/product.service';
 import { Card, CardContent } from './ui/card';
 import { Badge } from './ui/badge';

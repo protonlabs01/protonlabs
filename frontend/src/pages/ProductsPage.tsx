@@ -8,7 +8,6 @@ import { CartIcon } from '../components/CartIcon';
 import { SearchBar } from '../components/SearchBar';
 import { useAuth } from '../contexts/AuthContext';
 import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
 import { Badge } from '../components/ui/badge';
 
 export function ProductsPage() {
