@@ -9,17 +9,17 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-gradient-to-r from-accent-600 to-accent-500 text-white hover:from-accent-700 hover:to-accent-600 shadow-md hover:shadow-xl hover:scale-105 focus-visible:ring-accent-500",
-        primary: "bg-gradient-to-r from-primary-600 to-primary-500 text-white hover:from-primary-700 hover:to-primary-600 shadow-md hover:shadow-lg focus-visible:ring-primary-500",
-        secondary: "bg-gradient-to-r from-secondary-500 to-secondary-600 text-white hover:from-secondary-600 hover:to-secondary-700 shadow-md hover:shadow-lg focus-visible:ring-secondary-500",
+        default: "bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:from-amber-600 hover:to-orange-600 shadow-md hover:shadow-xl hover:scale-105 focus-visible:ring-amber-500",
+        primary: "bg-gradient-to-r from-teal-600 to-teal-500 text-white hover:from-teal-700 hover:to-teal-600 shadow-md hover:shadow-lg focus-visible:ring-teal-500",
+        secondary: "bg-gradient-to-r from-indigo-500 to-indigo-600 text-white hover:from-indigo-600 hover:to-indigo-700 shadow-md hover:shadow-lg focus-visible:ring-indigo-500",
         destructive:
           "bg-red-600 text-white hover:bg-red-700 shadow-sm focus-visible:ring-red-500",
         outline:
-          "border-2 border-primary-600 bg-white hover:bg-primary-50 text-primary-700 hover:border-primary-700 focus-visible:ring-primary-500",
+          "border-2 border-teal-600 bg-white hover:bg-teal-50 text-teal-700 hover:border-teal-700 focus-visible:ring-teal-500",
         outlineSecondary:
-          "border-2 border-secondary-500 bg-white hover:bg-secondary-50 text-secondary-700 hover:border-secondary-600 focus-visible:ring-secondary-500",
-        ghost: "hover:bg-primary-50 hover:text-primary-700",
-        link: "text-primary-600 underline-offset-4 hover:underline hover:text-primary-700",
+          "border-2 border-indigo-500 bg-white hover:bg-indigo-50 text-indigo-700 hover:border-indigo-600 focus-visible:ring-indigo-500",
+        ghost: "hover:bg-teal-50 hover:text-teal-700",
+        link: "text-teal-600 underline-offset-4 hover:underline hover:text-teal-700",
       },
       size: {
         default: "h-10 px-4 py-2",

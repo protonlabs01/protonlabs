@@ -38,16 +38,16 @@ export function ProductCard({ product, onQuickAdd }: ProductCardProps) {
 
   return (
     <Card
-      className="group relative overflow-hidden hover:shadow-xl hover:border-primary-400 transition-all duration-300 hover:scale-[1.02]"
+      className="group relative overflow-hidden hover:shadow-xl hover:border-teal-400 transition-all duration-300 hover:scale-[1.02]"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       <Link to={`/products/${product.id}`} className="block">
         {/* Product Image Placeholder */}
-        <div className="relative aspect-square bg-gradient-to-br from-primary-50 via-secondary-50 to-primary-100 overflow-hidden">
+        <div className="relative aspect-square bg-gradient-to-br from-teal-50 via-indigo-50 to-teal-100 overflow-hidden">
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="w-24 h-24 opacity-20">
-              <svg viewBox="0 0 24 24" fill="none" className="w-full h-full text-primary-400">
+              <svg viewBox="0 0 24 24" fill="none" className="w-full h-full text-teal-400">
                 <path d="M20 7h-4V5c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zM10 5h4v2h-4V5zm10 15H4V9h16v11z" fill="currentColor"/>
               </svg>
             </div>
@@ -81,7 +81,7 @@ export function ProductCard({ product, onQuickAdd }: ProductCardProps) {
           </p>
 
           {/* Product Name */}
-          <h3 className="font-semibold text-gray-900 line-clamp-2 mb-2 min-h-[2.5rem] group-hover:text-primary-600 transition-colors">
+          <h3 className="font-semibold text-gray-900 line-clamp-2 mb-2 min-h-[2.5rem] group-hover:text-teal-600 transition-colors">
             {product.name}
           </h3>
 

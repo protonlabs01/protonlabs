@@ -96,7 +96,7 @@ export function ProductsPage() {
       <header className="bg-white/95 backdrop-blur-sm shadow-sm sticky top-0 z-50 border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-6">
-            <Link to="/" className="text-2xl font-bold bg-gradient-to-r from-primary-600 via-secondary-500 to-accent-600 bg-clip-text text-transparent whitespace-nowrap">
+            <Link to="/" className="text-2xl font-bold bg-gradient-to-r from-teal-600 via-indigo-600 to-amber-500 bg-clip-text text-transparent whitespace-nowrap">
               ProtonLabs
             </Link>
             <div className="flex-1 max-w-2xl">
@@ -126,7 +126,7 @@ export function ProductsPage() {
         {/* Page Header with Breadcrumbs */}
         <div className="mb-6">
           <div className="flex items-center gap-2 text-sm text-gray-600 mb-2">
-            <Link to="/" className="hover:text-primary-600">Home</Link>
+            <Link to="/" className="hover:text-teal-600">Home</Link>
             <span>/</span>
             <span className="text-gray-900 font-medium">Products</span>
             {selectedCategory && (
@@ -223,8 +223,8 @@ export function ProductsPage() {
           <div className="text-center py-20">
             <div className="inline-flex flex-col items-center gap-4">
               <div className="relative w-16 h-16">
-                <div className="absolute inset-0 rounded-full border-4 border-primary-100"></div>
-                <div className="absolute inset-0 rounded-full border-4 border-primary-500 border-t-transparent animate-spin"></div>
+                <div className="absolute inset-0 rounded-full border-4 border-teal-100"></div>
+                <div className="absolute inset-0 rounded-full border-4 border-teal-500 border-t-transparent animate-spin"></div>
               </div>
               <p className="text-gray-600 font-medium">Loading products...</p>
             </div>
