@@ -196,13 +196,103 @@ export function HomePage() {
         </div>
       </header>
 
-      {/* Hero Section - Enhanced with better visual hierarchy */}
+      {/* Hero Section - Enhanced with laboratory illustrations */}
       <section className="relative overflow-hidden bg-gradient-to-br from-teal-600 via-teal-700 to-indigo-700">
-        {/* Animated background elements */}
+        {/* Animated background elements with laboratory theme */}
         <div className="absolute inset-0 overflow-hidden">
+          {/* Gradient glows */}
           <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/30 rounded-full blur-3xl animate-pulse"></div>
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-amber-400/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
           <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-teal-400/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
+
+          {/* Laboratory Equipment Illustrations - Right Side */}
+          <div className="absolute right-0 top-1/4 w-96 h-96 opacity-10">
+            <svg viewBox="0 0 200 200" className="w-full h-full">
+              {/* Beaker */}
+              <path d="M70 40 L70 100 L60 140 L110 140 L100 100 L100 40 Z" fill="white" opacity="0.3"/>
+              <path d="M65 40 L65 35 L105 35 L105 40 Z" fill="white" opacity="0.3"/>
+              <ellipse cx="85" cy="90" rx="8" ry="12" fill="white" opacity="0.2"/>
+              {/* Flask */}
+              <path d="M130 20 L130 60 L150 100 L120 100 Z" fill="white" opacity="0.25"/>
+              <ellipse cx="130" cy="20" rx="5" ry="2" fill="white" opacity="0.25"/>
+              <circle cx="140" cy="80" r="3" fill="white" opacity="0.15"/>
+              {/* Test Tube */}
+              <rect x="40" y="60" width="8" height="60" rx="4" fill="white" opacity="0.2"/>
+              <ellipse cx="44" cy="60" rx="4" ry="2" fill="white" opacity="0.2"/>
+            </svg>
+          </div>
+
+          {/* Molecular Structure Pattern - Left Side */}
+          <div className="absolute left-10 top-20 w-80 h-80 opacity-10">
+            <svg viewBox="0 0 200 200" className="w-full h-full">
+              {/* Hexagonal molecular pattern */}
+              <circle cx="100" cy="50" r="8" fill="white"/>
+              <circle cx="130" cy="65" r="8" fill="white"/>
+              <circle cx="130" cy="95" r="8" fill="white"/>
+              <circle cx="100" cy="110" r="8" fill="white"/>
+              <circle cx="70" cy="95" r="8" fill="white"/>
+              <circle cx="70" cy="65" r="8" fill="white"/>
+              <line x1="100" y1="50" x2="130" y2="65" stroke="white" strokeWidth="2"/>
+              <line x1="130" y1="65" x2="130" y2="95" stroke="white" strokeWidth="2"/>
+              <line x1="130" y1="95" x2="100" y2="110" stroke="white" strokeWidth="2"/>
+              <line x1="100" y1="110" x2="70" y2="95" stroke="white" strokeWidth="2"/>
+              <line x1="70" y1="95" x2="70" y2="65" stroke="white" strokeWidth="2"/>
+              <line x1="70" y1="65" x2="100" y2="50" stroke="white" strokeWidth="2"/>
+              {/* Additional atoms */}
+              <circle cx="160" cy="80" r="6" fill="white" opacity="0.6"/>
+              <circle cx="40" cy="80" r="6" fill="white" opacity="0.6"/>
+              <line x1="130" y1="80" x2="160" y2="80" stroke="white" strokeWidth="1.5" opacity="0.6"/>
+              <line x1="70" y1="80" x2="40" y2="80" stroke="white" strokeWidth="1.5" opacity="0.6"/>
+            </svg>
+          </div>
+
+          {/* Floating Hexagon Pattern */}
+          <div className="absolute right-20 bottom-20 w-64 h-64 opacity-8">
+            <svg viewBox="0 0 100 100" className="w-full h-full">
+              {[...Array(6)].map((_, i) => {
+                const x = (i % 3) * 35 + 10;
+                const y = Math.floor(i / 3) * 35 + 10;
+                return (
+                  <g key={i} transform={`translate(${x}, ${y})`}>
+                    <polygon
+                      points="10,0 20,5 20,15 10,20 0,15 0,5"
+                      fill="none"
+                      stroke="white"
+                      strokeWidth="1"
+                      opacity="0.4"
+                    />
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+
+          {/* DNA Helix Pattern - Bottom Left */}
+          <div className="absolute left-0 bottom-0 w-96 h-48 opacity-10">
+            <svg viewBox="0 0 200 100" className="w-full h-full" preserveAspectRatio="none">
+              <path d="M0,30 Q50,10 100,30 T200,30" stroke="white" strokeWidth="3" fill="none"/>
+              <path d="M0,70 Q50,90 100,70 T200,70" stroke="white" strokeWidth="3" fill="none"/>
+              {[...Array(10)].map((_, i) => (
+                <line
+                  key={i}
+                  x1={i * 20 + 10}
+                  y1={30 + Math.sin(i * 0.5) * 10}
+                  x2={i * 20 + 10}
+                  y2={70 - Math.sin(i * 0.5) * 10}
+                  stroke="white"
+                  strokeWidth="1.5"
+                  opacity="0.5"
+                />
+              ))}
+            </svg>
+          </div>
+
+          {/* Grid Pattern Overlay */}
+          <div className="absolute inset-0 opacity-5" style={{
+            backgroundImage: `linear-gradient(rgba(255,255,255,.1) 1px, transparent 1px),
+                             linear-gradient(90deg, rgba(255,255,255,.1) 1px, transparent 1px)`,
+            backgroundSize: '50px 50px'
+          }}></div>
         </div>
 
         <div className="relative max-w-7xl mx-auto px-4 py-24 sm:px-6 lg:px-8 lg:py-32">
