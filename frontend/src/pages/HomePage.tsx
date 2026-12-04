@@ -205,44 +205,124 @@ export function HomePage() {
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-amber-400/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
           <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-teal-400/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
 
-          {/* Laboratory Equipment Illustrations - Right Side */}
-          <div className="absolute right-0 top-1/4 w-96 h-96 opacity-10">
-            <svg viewBox="0 0 200 200" className="w-full h-full">
-              {/* Beaker */}
-              <path d="M70 40 L70 100 L60 140 L110 140 L100 100 L100 40 Z" fill="white" opacity="0.3"/>
-              <path d="M65 40 L65 35 L105 35 L105 40 Z" fill="white" opacity="0.3"/>
-              <ellipse cx="85" cy="90" rx="8" ry="12" fill="white" opacity="0.2"/>
-              {/* Flask */}
-              <path d="M130 20 L130 60 L150 100 L120 100 Z" fill="white" opacity="0.25"/>
-              <ellipse cx="130" cy="20" rx="5" ry="2" fill="white" opacity="0.25"/>
-              <circle cx="140" cy="80" r="3" fill="white" opacity="0.15"/>
-              {/* Test Tube */}
-              <rect x="40" y="60" width="8" height="60" rx="4" fill="white" opacity="0.2"/>
-              <ellipse cx="44" cy="60" rx="4" ry="2" fill="white" opacity="0.2"/>
+          {/* Large Laboratory Equipment Illustration - Right Side */}
+          <div className="absolute right-0 top-0 w-full h-full opacity-15 pointer-events-none">
+            <svg viewBox="0 0 400 500" className="w-full h-full" preserveAspectRatio="xMaxYMid meet">
+              {/* Large Erlenmeyer Flask */}
+              <g transform="translate(280, 80)">
+                <path d="M50 10 L50 80 L20 160 L110 160 L80 80 L80 10 Z" fill="white" opacity="0.4" stroke="white" strokeWidth="1"/>
+                <ellipse cx="65" cy="10" rx="15" ry="3" fill="white" opacity="0.4"/>
+                <path d="M50 10 L45 5 L85 5 L80 10 Z" fill="white" opacity="0.5"/>
+                {/* Liquid inside */}
+                <path d="M30 140 Q50 130 70 140 L80 155 L20 155 Z" fill="white" opacity="0.3"/>
+                {/* Bubbles */}
+                <circle cx="50" cy="130" r="4" fill="white" opacity="0.25"/>
+                <circle cx="70" cy="145" r="3" fill="white" opacity="0.25"/>
+                <circle cx="40" cy="150" r="2.5" fill="white" opacity="0.25"/>
+              </g>
+
+              {/* Test Tube Rack */}
+              <g transform="translate(240, 280)">
+                <rect x="0" y="0" width="80" height="8" fill="white" opacity="0.3"/>
+                <rect x="10" y="-40" width="8" height="45" rx="4" fill="white" opacity="0.3"/>
+                <rect x="30" y="-50" width="8" height="55" rx="4" fill="white" opacity="0.3"/>
+                <rect x="50" y="-45" width="8" height="50" rx="4" fill="white" opacity="0.3"/>
+                <ellipse cx="14" cy="-40" rx="4" ry="2" fill="white" opacity="0.3"/>
+                <ellipse cx="34" cy="-50" rx="4" ry="2" fill="white" opacity="0.3"/>
+                <ellipse cx="54" cy="-45" rx="4" ry="2" fill="white" opacity="0.3"/>
+                {/* Liquid in tubes */}
+                <rect x="11" y="-15" width="6" height="12" fill="white" opacity="0.2"/>
+                <rect x="31" y="-20" width="6" height="17" fill="white" opacity="0.2"/>
+                <rect x="51" y="-18" width="6" height="15" fill="white" opacity="0.2"/>
+              </g>
+
+              {/* Microscope */}
+              <g transform="translate(300, 350)">
+                <ellipse cx="30" cy="60" rx="35" ry="8" fill="white" opacity="0.25"/>
+                <rect x="25" y="40" width="10" height="20" fill="white" opacity="0.3"/>
+                <circle cx="30" cy="35" r="12" fill="white" opacity="0.35"/>
+                <path d="M30 35 L30 10" stroke="white" strokeWidth="6" opacity="0.3"/>
+                <path d="M20 10 L40 10 L38 5 L22 5 Z" fill="white" opacity="0.35"/>
+                <circle cx="30" cy="8" r="4" fill="white" opacity="0.4"/>
+              </g>
             </svg>
           </div>
 
-          {/* Molecular Structure Pattern - Left Side */}
-          <div className="absolute left-10 top-20 w-80 h-80 opacity-10">
-            <svg viewBox="0 0 200 200" className="w-full h-full">
-              {/* Hexagonal molecular pattern */}
-              <circle cx="100" cy="50" r="8" fill="white"/>
-              <circle cx="130" cy="65" r="8" fill="white"/>
-              <circle cx="130" cy="95" r="8" fill="white"/>
-              <circle cx="100" cy="110" r="8" fill="white"/>
-              <circle cx="70" cy="95" r="8" fill="white"/>
-              <circle cx="70" cy="65" r="8" fill="white"/>
-              <line x1="100" y1="50" x2="130" y2="65" stroke="white" strokeWidth="2"/>
-              <line x1="130" y1="65" x2="130" y2="95" stroke="white" strokeWidth="2"/>
-              <line x1="130" y1="95" x2="100" y2="110" stroke="white" strokeWidth="2"/>
-              <line x1="100" y1="110" x2="70" y2="95" stroke="white" strokeWidth="2"/>
-              <line x1="70" y1="95" x2="70" y2="65" stroke="white" strokeWidth="2"/>
-              <line x1="70" y1="65" x2="100" y2="50" stroke="white" strokeWidth="2"/>
-              {/* Additional atoms */}
-              <circle cx="160" cy="80" r="6" fill="white" opacity="0.6"/>
-              <circle cx="40" cy="80" r="6" fill="white" opacity="0.6"/>
-              <line x1="130" y1="80" x2="160" y2="80" stroke="white" strokeWidth="1.5" opacity="0.6"/>
-              <line x1="70" y1="80" x2="40" y2="80" stroke="white" strokeWidth="1.5" opacity="0.6"/>
+          {/* Floating Particles and Atoms - Scattered */}
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            {[...Array(15)].map((_, i) => {
+              const left = Math.random() * 100;
+              const top = Math.random() * 100;
+              const size = 3 + Math.random() * 4;
+              const delay = Math.random() * 3;
+              return (
+                <div
+                  key={i}
+                  className="absolute animate-pulse"
+                  style={{
+                    left: `${left}%`,
+                    top: `${top}%`,
+                    animationDelay: `${delay}s`,
+                    opacity: 0.15
+                  }}
+                >
+                  <svg width={size * 10} height={size * 10} viewBox="0 0 20 20">
+                    <circle cx="10" cy="10" r="3" fill="white"/>
+                    <circle cx="10" cy="10" r="8" fill="none" stroke="white" strokeWidth="0.5" opacity="0.4"/>
+                  </svg>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Large Molecular Structure - Left Side */}
+          <div className="absolute left-0 top-0 w-full h-full opacity-12 pointer-events-none">
+            <svg viewBox="0 0 400 500" className="w-full h-full" preserveAspectRatio="xMinYMid meet">
+              {/* Large Complex Molecule */}
+              <g transform="translate(50, 150)">
+                {/* Central benzene ring */}
+                <circle cx="80" cy="60" r="12" fill="white" opacity="0.5"/>
+                <circle cx="110" cy="75" r="12" fill="white" opacity="0.5"/>
+                <circle cx="110" cy="105" r="12" fill="white" opacity="0.5"/>
+                <circle cx="80" cy="120" r="12" fill="white" opacity="0.5"/>
+                <circle cx="50" cy="105" r="12" fill="white" opacity="0.5"/>
+                <circle cx="50" cy="75" r="12" fill="white" opacity="0.5"/>
+
+                {/* Bonds */}
+                <line x1="80" y1="60" x2="110" y2="75" stroke="white" strokeWidth="3" opacity="0.4"/>
+                <line x1="110" y1="75" x2="110" y2="105" stroke="white" strokeWidth="3" opacity="0.4"/>
+                <line x1="110" y1="105" x2="80" y2="120" stroke="white" strokeWidth="3" opacity="0.4"/>
+                <line x1="80" y1="120" x2="50" y2="105" stroke="white" strokeWidth="3" opacity="0.4"/>
+                <line x1="50" y1="105" x2="50" y2="75" stroke="white" strokeWidth="3" opacity="0.4"/>
+                <line x1="50" y1="75" x2="80" y2="60" stroke="white" strokeWidth="3" opacity="0.4"/>
+
+                {/* Side chains */}
+                <circle cx="140" cy="90" r="10" fill="white" opacity="0.4"/>
+                <line x1="110" y1="90" x2="140" y2="90" stroke="white" strokeWidth="2.5" opacity="0.35"/>
+
+                <circle cx="20" cy="90" r="10" fill="white" opacity="0.4"/>
+                <line x1="50" y1="90" x2="20" y2="90" stroke="white" strokeWidth="2.5" opacity="0.35"/>
+
+                <circle cx="80" cy="30" r="10" fill="white" opacity="0.4"/>
+                <line x1="80" y1="60" x2="80" y2="30" stroke="white" strokeWidth="2.5" opacity="0.35"/>
+
+                {/* Additional complex structure */}
+                <circle cx="80" cy="150" r="10" fill="white" opacity="0.4"/>
+                <line x1="80" y1="120" x2="80" y2="150" stroke="white" strokeWidth="2.5" opacity="0.35"/>
+
+                <circle cx="100" cy="165" r="8" fill="white" opacity="0.35"/>
+                <line x1="80" y1="150" x2="100" y2="165" stroke="white" strokeWidth="2" opacity="0.3"/>
+
+                <circle cx="60" cy="165" r="8" fill="white" opacity="0.35"/>
+                <line x1="80" y1="150" x2="60" y2="165" stroke="white" strokeWidth="2" opacity="0.3"/>
+              </g>
+
+              {/* Chemical Formula Display */}
+              <g transform="translate(40, 320)" opacity="0.2">
+                <text x="0" y="0" fill="white" fontSize="24" fontFamily="monospace" fontWeight="bold">H₂SO₄</text>
+                <text x="0" y="30" fill="white" fontSize="20" fontFamily="monospace">NaOH</text>
+                <text x="0" y="55" fill="white" fontSize="22" fontFamily="monospace">C₆H₁₂O₆</text>
+              </g>
             </svg>
           </div>
 
