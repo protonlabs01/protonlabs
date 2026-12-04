@@ -68,35 +68,129 @@ export function HomePage() {
 
   return (
     <div className="min-h-screen bg-white">
-      {/* Header */}
-      <header className="bg-white/95 backdrop-blur-sm shadow-sm sticky top-0 z-50 border-b border-gray-200">
+      {/* Top Announcement Bar */}
+      <div className="bg-gradient-to-r from-teal-600 to-indigo-600 text-white py-2 px-4 text-center text-sm">
+        <div className="max-w-7xl mx-auto flex items-center justify-center gap-2">
+          <Sparkles className="w-4 h-4" />
+          <span className="font-medium">Free shipping on orders above ₹5,000</span>
+          <span className="hidden sm:inline">•</span>
+          <span className="hidden sm:inline">Same-day dispatch available</span>
+        </div>
+      </div>
+
+      {/* Main Header */}
+      <header className="bg-white shadow-md sticky top-0 z-50 border-b border-gray-200">
+        {/* Top Header Row */}
+        <div className="border-b border-gray-100">
+          <div className="max-w-7xl mx-auto px-4 py-2 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-between text-sm">
+              <div className="flex items-center gap-6 text-gray-600">
+                <a href="tel:+91-XXXXXXXXXX" className="flex items-center gap-2 hover:text-teal-600 transition">
+                  <MessageCircle className="w-4 h-4" />
+                  <span className="hidden sm:inline">+91-XXXXXXXXXX</span>
+                </a>
+                <a href="mailto:support@protonlabs.com" className="hidden md:flex items-center gap-2 hover:text-teal-600 transition">
+                  <span>support@protonlabs.com</span>
+                </a>
+              </div>
+              <div className="flex items-center gap-4">
+                {user ? (
+                  <span className="text-gray-700">Welcome, {user.name}</span>
+                ) : (
+                  <>
+                    <Link to="/login" className="hover:text-teal-600 transition">Login</Link>
+                    <span className="text-gray-300">|</span>
+                    <Link to="/register" className="hover:text-teal-600 transition font-medium">Register</Link>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Main Navigation Row */}
         <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between">
-            <Link to="/" className="text-2xl font-bold bg-gradient-to-r from-teal-600 via-indigo-600 to-amber-400 bg-clip-text text-transparent">
-              ProtonLabs
+          <div className="flex items-center justify-between gap-8">
+            {/* Logo */}
+            <Link to="/" className="flex items-center gap-2 group">
+              <div className="w-10 h-10 bg-gradient-to-br from-teal-600 to-indigo-600 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
+                <span className="text-white font-bold text-xl">P</span>
+              </div>
+              <div>
+                <div className="text-xl font-bold bg-gradient-to-r from-teal-600 via-indigo-600 to-amber-500 bg-clip-text text-transparent">
+                  ProtonLabs
+                </div>
+                <div className="text-xs text-gray-500 -mt-1">Laboratory Supplies</div>
+              </div>
             </Link>
-            <div className="flex items-center gap-4">
-              {user?.role === 'customer' && <CartIcon />}
-              <Button variant="ghost" asChild>
-                <Link to="/products">Browse Products</Link>
+
+            {/* Search Bar in Header */}
+            <div className="flex-1 max-w-xl hidden lg:block">
+              <form onSubmit={handleSearch}>
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                  <input
+                    type="text"
+                    placeholder="Search products, HSN, SKU..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                  />
+                </div>
+              </form>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex items-center gap-3">
+              <Button variant="ghost" size="sm" asChild className="hidden md:flex">
+                <Link to="/products">
+                  <Package className="w-4 h-4 mr-2" />
+                  Products
+                </Link>
               </Button>
-              <Button variant="ghost" asChild>
-                <Link to="/dashboard">Dashboard</Link>
-              </Button>
-              {user ? (
-                <Button variant="outline" asChild>
-                  <Link to="/dashboard">Account</Link>
+
+              {user && (
+                <Button variant="ghost" size="sm" asChild className="hidden md:flex">
+                  <Link to="/dashboard">
+                    <BarChart3 className="w-4 h-4 mr-2" />
+                    Dashboard
+                  </Link>
                 </Button>
-              ) : (
-                <>
-                  <Button variant="ghost" asChild>
-                    <Link to="/login">Login</Link>
-                  </Button>
-                  <Button asChild className="bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white shadow-lg">
-                    <Link to="/register">Get Started</Link>
-                  </Button>
-                </>
               )}
+
+              {user?.role === 'customer' && <CartIcon />}
+
+              {!user && (
+                <Button size="sm" asChild className="bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-700 hover:to-teal-600 text-white shadow-md">
+                  <Link to="/register">
+                    Get Started
+                    <ArrowRight className="w-4 h-4 ml-1" />
+                  </Link>
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Category Navigation Bar */}
+        <div className="border-t border-gray-100 bg-gray-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-6 py-3 overflow-x-auto">
+              <Link to="/products" className="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-teal-600 transition whitespace-nowrap">
+                <span>All Categories</span>
+              </Link>
+              {categories.slice(0, 5).map((category) => (
+                <Link
+                  key={category.id}
+                  to={`/products?category=${category.id}`}
+                  className="text-sm text-gray-600 hover:text-teal-600 transition whitespace-nowrap"
+                >
+                  {category.name}
+                </Link>
+              ))}
+              <Link to="/products" className="text-sm text-teal-600 hover:text-teal-700 font-medium whitespace-nowrap ml-auto">
+                View All →
+              </Link>
             </div>
           </div>
         </div>
