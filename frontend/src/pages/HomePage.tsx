@@ -326,57 +326,34 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Industry Solutions - Compact Version */}
-      <section className="py-16 bg-white">
+      {/* Industry Solutions - Horizontal Banner Style */}
+      <section className="py-12 bg-gradient-to-r from-teal-600 to-indigo-600">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <Badge className="mb-4 bg-gradient-to-r from-teal-600 to-indigo-600 text-white">Solutions by Industry</Badge>
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">Tailored for Your Needs</h2>
-            <p className="text-lg text-gray-600">Specialized support for different research sectors</p>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto">
-            {[
-              {
-                title: 'Research Laboratories',
-                desc: 'High-purity chemicals and reagents for academic and industrial research',
-                features: ['Pure grade chemicals', 'Custom synthesis', 'Analytical standards'],
-                image: '🔬',
-                color: 'from-teal-500 to-teal-600'
-              },
-              {
-                title: 'Clinical & Diagnostic Labs',
-                desc: 'FDA-approved reagents and equipment for medical diagnostics',
-                features: ['Diagnostic kits', 'Quality control', 'Compliance docs'],
-                image: '🏥',
-                color: 'from-indigo-500 to-indigo-600'
-              }
-            ].map((solution, index) => (
-              <Card key={index} className="overflow-hidden hover:shadow-xl transition-all border-2 hover:border-teal-300 group h-full">
-                <div className={`h-1.5 bg-gradient-to-r ${solution.color}`}></div>
-                <CardContent className="p-6">
-                  <div className="flex items-start gap-4 mb-4">
-                    <div className="text-4xl">{solution.image}</div>
-                    <div className="flex-1">
-                      <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-teal-600 transition">{solution.title}</h3>
-                      <p className="text-sm text-gray-600">{solution.desc}</p>
-                    </div>
-                  </div>
-                  <ul className="space-y-2 mb-4">
-                    {solution.features.map((feature, idx) => (
-                      <li key={idx} className="flex items-center gap-2 text-sm text-gray-700">
-                        <CheckCircle2 className="w-4 h-4 text-teal-500 flex-shrink-0" />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Button variant="outline" size="sm" className="w-full border-2 border-teal-600 text-teal-700 hover:bg-teal-50">
-                    Explore Solutions
-                    <ArrowRight className="ml-2 w-4 h-4" />
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
+          <div className="grid md:grid-cols-2 gap-8 items-center">
+            <div className="text-white">
+              <h2 className="text-3xl font-bold mb-4">Specialized Solutions for Every Lab</h2>
+              <p className="text-teal-50 mb-6 text-lg">
+                Whether you're running cutting-edge research or clinical diagnostics, we provide tailored product selections and expert support.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <Badge className="bg-white/20 text-white border-0 hover:bg-white/30">Research Labs</Badge>
+                <Badge className="bg-white/20 text-white border-0 hover:bg-white/30">Clinical Diagnostics</Badge>
+                <Badge className="bg-white/20 text-white border-0 hover:bg-white/30">Academic Institutions</Badge>
+                <Badge className="bg-white/20 text-white border-0 hover:bg-white/30">Industrial R&D</Badge>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20">
+                <div className="text-4xl mb-3">🔬</div>
+                <div className="text-white font-semibold mb-2">Research Labs</div>
+                <div className="text-sm text-teal-100">High-purity chemicals & custom synthesis</div>
+              </div>
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20">
+                <div className="text-4xl mb-3">🏥</div>
+                <div className="text-white font-semibold mb-2">Clinical Labs</div>
+                <div className="text-sm text-teal-100">FDA-approved diagnostic reagents</div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -598,75 +575,131 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Compliance & Certifications - New Section */}
-      <section className="py-16 bg-gray-50 border-y border-gray-200">
+      {/* Compliance & Trust Bar - Integrated */}
+      <section className="py-8 bg-white border-y border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h3 className="text-2xl font-bold text-gray-900 mb-2">Compliance & Certifications</h3>
-            <p className="text-gray-600">Meeting the highest industry standards</p>
-          </div>
-          <div className="flex flex-wrap justify-center items-center gap-12 opacity-60">
-            {['ISO 9001', 'GST Registered', 'Drug License', 'CDSCO Approved', 'MSDS Available'].map((cert, index) => (
-              <div key={index} className="flex flex-col items-center">
-                <Shield className="w-12 h-12 text-teal-600 mb-2" />
-                <span className="text-sm font-semibold text-gray-700">{cert}</span>
+          <div className="flex flex-wrap items-center justify-between gap-6">
+            <div className="flex items-center gap-3">
+              <Award className="w-10 h-10 text-teal-600" />
+              <div>
+                <div className="font-bold text-gray-900">Certified & Compliant</div>
+                <div className="text-sm text-gray-600">Trusted by 500+ organizations</div>
               </div>
-            ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-6 text-sm text-gray-600">
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-teal-500 rounded-full"></div>
+                <span>ISO 9001 Certified</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-indigo-500 rounded-full"></div>
+                <span>GST Registered</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>
+                <span>Drug License</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                <span>CDSCO Approved</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+                <span>MSDS Available</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Credit Account CTA - Elegant Version */}
-      <section className="py-20 bg-gradient-to-br from-teal-50 via-indigo-50 to-teal-50 relative overflow-hidden">
-        {/* Subtle decorative elements */}
-        <div className="absolute inset-0 opacity-50">
-          <div className="absolute top-10 right-10 w-72 h-72 bg-gradient-to-br from-amber-200/30 to-orange-200/30 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-10 left-10 w-72 h-72 bg-gradient-to-br from-teal-200/30 to-indigo-200/30 rounded-full blur-3xl"></div>
-        </div>
-
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-3xl p-10 md:p-16 shadow-2xl border border-gray-200">
-            <div className="text-center mb-10">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-teal-100 to-indigo-100 rounded-2xl mb-6">
-                <CreditCard className="w-8 h-8 text-teal-600" />
+      {/* Credit Account CTA - Split Layout */}
+      <section className="py-16 bg-gray-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            {/* Left Side - Content */}
+            <div className="text-white">
+              <div className="inline-flex items-center gap-2 bg-teal-500/20 rounded-full px-4 py-2 mb-6">
+                <CreditCard className="w-5 h-5 text-teal-400" />
+                <span className="text-teal-400 font-medium text-sm">Credit Account Benefits</span>
               </div>
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                Ready to Open a Credit Account?
+              <h2 className="text-3xl md:text-4xl font-bold mb-4">
+                Flexible Payment Terms for Your Organization
               </h2>
-              <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                Get flexible payment terms and streamline your procurement process
+              <p className="text-gray-300 text-lg mb-8">
+                Focus on your research while we handle the paperwork. Get approved credit terms and streamline your procurement.
               </p>
+
+              <div className="space-y-3 mb-8">
+                {[
+                  { text: 'Net 15/30/45 payment terms', icon: Clock },
+                  { text: 'Dedicated account manager', icon: Users },
+                  { text: 'Special bulk pricing', icon: TrendingUp },
+                  { text: 'Quick approval process', icon: Zap }
+                ].map((benefit, index) => (
+                  <div key={index} className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-teal-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <benefit.icon className="w-4 h-4 text-teal-400" />
+                    </div>
+                    <span className="text-gray-200">{benefit.text}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Button size="lg" asChild className="bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white shadow-xl">
+                  <Link to="/register">
+                    Apply Now
+                    <ArrowRight className="ml-2 w-5 h-5" />
+                  </Link>
+                </Button>
+                <Button size="lg" variant="outline" asChild className="border-2 border-gray-700 text-white hover:bg-gray-800">
+                  <Link to="/contact">
+                    <MessageCircle className="w-5 h-5 mr-2" />
+                    Contact Sales
+                  </Link>
+                </Button>
+              </div>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-4 mb-10 max-w-3xl mx-auto">
-              {[
-                'Net 15/30/45 payment terms',
-                'GST-compliant invoices',
-                'Dedicated account manager',
-                'Special bulk order pricing',
-                'Quick approval process',
-                'Priority customer support'
-              ].map((benefit, index) => (
-                <div key={index} className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-teal-500 flex-shrink-0 mt-0.5" />
-                  <span className="text-gray-700">{benefit}</span>
+            {/* Right Side - Stats Card */}
+            <div className="relative">
+              <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-8 border border-gray-700">
+                <div className="mb-6">
+                  <div className="text-sm text-gray-400 mb-2">Average Approval Time</div>
+                  <div className="text-4xl font-bold text-white mb-1">24 Hours</div>
+                  <div className="text-sm text-teal-400">For verified organizations</div>
                 </div>
-              ))}
-            </div>
 
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" asChild className="bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-700 hover:to-teal-600 text-white shadow-lg px-8">
-                <Link to="/register">
-                  Apply for Credit Account
-                  <ArrowRight className="ml-2 w-5 h-5" />
-                </Link>
-              </Button>
-              <Button size="lg" variant="outline" asChild className="border-2 border-teal-600 text-teal-700 hover:bg-teal-50">
-                <Link to="/contact">
-                  <MessageCircle className="w-5 h-5 mr-2" />
-                  Talk to Sales
-                </Link>
-              </Button>
+                <div className="grid grid-cols-2 gap-4 pt-6 border-t border-gray-700">
+                  <div>
+                    <div className="text-2xl font-bold text-white mb-1">500+</div>
+                    <div className="text-xs text-gray-400">Organizations Trust Us</div>
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold text-white mb-1">₹50L+</div>
+                    <div className="text-xs text-gray-400">Credit Limits Available</div>
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold text-white mb-1">Net 45</div>
+                    <div className="text-xs text-gray-400">Payment Terms</div>
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold text-white mb-1">100%</div>
+                    <div className="text-xs text-gray-400">GST Compliant</div>
+                  </div>
+                </div>
+
+                <div className="mt-6 pt-6 border-t border-gray-700">
+                  <div className="flex items-center gap-3">
+                    <div className="flex -space-x-2">
+                      {[1, 2, 3, 4].map((i) => (
+                        <div key={i} className="w-8 h-8 rounded-full bg-gradient-to-br from-teal-400 to-indigo-500 border-2 border-gray-900"></div>
+                      ))}
+                    </div>
+                    <div className="text-sm text-gray-400">Join 500+ satisfied customers</div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
