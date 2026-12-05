@@ -470,7 +470,7 @@ export function CheckoutPage() {
 
                 {/* Bank Details for Bank Transfer */}
                 {paymentMethod === 'bank_transfer' && (
-                  <Card className="bg-gradient-to-br from-teal-50 to-indigo-50 border-2 border-teal-200">
+                  <Card className="bg-gradient-to-br from-teal-50 to-indigo-50 border-2 border-teal-200 mb-6">
                     <CardContent className="p-4">
                       <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
                         <Building2 className="w-5 h-5 text-teal-600" />
