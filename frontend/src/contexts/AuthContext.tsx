@@ -47,11 +47,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem('accessToken');
+    // For session-based auth, check localStorage for user data
     const storedUser = localStorage.getItem('user');
     const storedCustomer = localStorage.getItem('customer');
 
-    if (token && storedUser) {
+    if (storedUser) {
       setUser(JSON.parse(storedUser));
       if (storedCustomer) {
         setCustomer(JSON.parse(storedCustomer));
@@ -65,25 +65,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const response = await authService.login(email, password, type);
 
     setUser(response.user);
+    localStorage.setItem('user', JSON.stringify(response.user));
 
     if (response.customer) {
       setCustomer(response.customer);
       localStorage.setItem('customer', JSON.stringify(response.customer));
     }
-
-    if (response.accessToken) {
-      localStorage.setItem('accessToken', response.accessToken);
-      localStorage.setItem('refreshToken', response.refreshToken);
-    }
-
-    localStorage.setItem('user', JSON.stringify(response.user));
   };
 
-  const logout = () => {
+  const logout = async () => {
+    await authService.logout();
     setUser(null);
     setCustomer(null);
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
     localStorage.removeItem('user');
     localStorage.removeItem('customer');
   };
