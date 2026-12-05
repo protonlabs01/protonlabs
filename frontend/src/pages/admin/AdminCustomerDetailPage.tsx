@@ -210,14 +210,20 @@ export function AdminCustomerDetailPage() {
                 <h3 className="text-lg font-bold text-gray-900">Billing Address</h3>
               </div>
               <div className="text-sm text-gray-700 leading-relaxed">
-                <p className="font-semibold">{customer.billing_address.line1}</p>
-                {customer.billing_address.line2 && (
-                  <p className="font-semibold">{customer.billing_address.line2}</p>
+                {customer.billing_address ? (
+                  <>
+                    <p className="font-semibold">{customer.billing_address.line1}</p>
+                    {customer.billing_address.line2 && (
+                      <p className="font-semibold">{customer.billing_address.line2}</p>
+                    )}
+                    <p className="mt-2">
+                      {customer.billing_address.city}, {customer.billing_address.state}
+                    </p>
+                    <p>{customer.billing_address.pincode}</p>
+                  </>
+                ) : (
+                  <p className="text-gray-500 italic">No address provided</p>
                 )}
-                <p className="mt-2">
-                  {customer.billing_address.city}, {customer.billing_address.state}
-                </p>
-                <p>{customer.billing_address.pincode}</p>
               </div>
             </CardContent>
           </Card>
@@ -251,7 +257,7 @@ export function AdminCustomerDetailPage() {
                       <p className="text-xs font-semibold text-gray-700 uppercase">Credit Limit</p>
                     </div>
                     <p className="text-2xl font-bold text-gray-900">
-                      {formatCurrency(customer.credit_limit)}
+                      {formatCurrency(customer.credit_limit || 0)}
                     </p>
                   </CardContent>
                 </Card>
@@ -263,7 +269,7 @@ export function AdminCustomerDetailPage() {
                       <p className="text-xs font-semibold text-gray-700 uppercase">Available</p>
                     </div>
                     <p className="text-2xl font-bold text-green-600">
-                      {formatCurrency(customer.available_credit)}
+                      {formatCurrency(customer.available_credit || 0)}
                     </p>
                   </CardContent>
                 </Card>
@@ -275,7 +281,7 @@ export function AdminCustomerDetailPage() {
                       <p className="text-xs font-semibold text-gray-700 uppercase">Outstanding</p>
                     </div>
                     <p className="text-2xl font-bold text-orange-600">
-                      {formatCurrency(customer.outstanding_balance)}
+                      {formatCurrency(customer.outstanding_balance || 0)}
                     </p>
                   </CardContent>
                 </Card>
