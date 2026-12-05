@@ -376,10 +376,10 @@ export function HomePage() {
         <div className="relative max-w-7xl mx-auto px-4 py-24 sm:px-6 lg:px-8 lg:py-32">
           <div className="text-center">
             {/* Trust Badge with Icon */}
-            <div className="inline-flex items-center gap-2 mb-6 bg-white/10 backdrop-blur-md rounded-full px-6 py-3 border border-white/20">
-              <Award className="w-5 h-5 text-amber-300" />
-              <span className="text-white font-medium">Trusted by 500+ Labs & Hospitals</span>
-              <div className="flex -space-x-1">
+            <div className="inline-flex items-center gap-2 mb-4 md:mb-6 bg-white/10 backdrop-blur-md rounded-full px-4 md:px-6 py-2 md:py-3 border border-white/20 mx-4">
+              <Award className="w-4 h-4 md:w-5 md:h-5 text-amber-300" />
+              <span className="text-white font-medium text-sm md:text-base">Trusted by 500+ Labs & Hospitals</span>
+              <div className="hidden sm:flex -space-x-1">
                 <div className="w-6 h-6 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 border-2 border-white"></div>
                 <div className="w-6 h-6 rounded-full bg-gradient-to-br from-teal-400 to-teal-600 border-2 border-white"></div>
                 <div className="w-6 h-6 rounded-full bg-gradient-to-br from-indigo-400 to-indigo-600 border-2 border-white"></div>
@@ -387,7 +387,7 @@ export function HomePage() {
             </div>
 
             {/* Main Heading - Enhanced typography */}
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 leading-tight">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold text-white mb-4 md:mb-6 leading-tight px-4">
               Premium Laboratory
               <br />
               <span className="bg-gradient-to-r from-amber-200 via-orange-200 to-white bg-clip-text text-transparent">
@@ -396,20 +396,20 @@ export function HomePage() {
             </h1>
 
             {/* Subheading with better spacing */}
-            <p className="text-xl md:text-2xl text-teal-50 mb-12 max-w-3xl mx-auto leading-relaxed">
+            <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-teal-50 mb-8 md:mb-12 max-w-3xl mx-auto leading-relaxed px-4">
               GST-compliant invoicing • Credit accounts • Same-day shipping
             </p>
 
             {/* Enhanced Search Bar with suggestions */}
-            <form onSubmit={handleSearch} className="max-w-3xl mx-auto mb-10">
+            <form onSubmit={handleSearch} className="max-w-3xl mx-auto mb-8 md:mb-10 px-4">
               <div className="relative group">
-                <div className="absolute inset-0 bg-gradient-to-r from-amber-400 via-orange-500 to-amber-400 rounded-2xl blur opacity-25 group-hover:opacity-40 transition"></div>
-                <div className="relative bg-white rounded-2xl shadow-2xl p-2">
+                <div className="absolute inset-0 bg-gradient-to-r from-amber-400 via-orange-500 to-amber-400 rounded-xl md:rounded-2xl blur opacity-25 group-hover:opacity-40 transition"></div>
+                <div className="relative bg-white rounded-xl md:rounded-2xl shadow-2xl p-1.5 md:p-2">
                   <div className="flex items-center gap-2">
-                    <Search className="ml-4 text-gray-400 w-6 h-6 flex-shrink-0" />
+                    <Search className="ml-3 md:ml-4 text-gray-400 w-5 h-5 md:w-6 md:h-6 flex-shrink-0" />
                     <Input
                       type="text"
-                      placeholder="Search by product name, HSN code, CAS number, or SKU..."
+                      placeholder="Search products..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="flex-1 border-0 text-lg px-2 py-4 focus-visible:ring-0 focus-visible:ring-offset-0"
@@ -428,24 +428,25 @@ export function HomePage() {
             </form>
 
             {/* CTA Buttons - Enhanced with icons */}
-            <div className="flex flex-wrap justify-center gap-4 mb-16">
-              <Button size="lg" asChild className="bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 shadow-xl text-white px-8 text-base">
+            <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 md:gap-4 mb-12 md:mb-16 px-4">
+              <Button size="lg" asChild className="bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 shadow-xl text-white px-6 md:px-8 text-sm md:text-base w-full sm:w-auto">
                 <Link to="/products">
-                  <Package className="w-5 h-5 mr-2" />
-                  Browse 10,000+ Products
-                  <ArrowRight className="ml-2 w-4 h-4" />
+                  <Package className="w-4 h-4 md:w-5 md:h-5 mr-2" />
+                  <span className="hidden sm:inline">Browse 10,000+ Products</span>
+                  <span className="sm:hidden">Browse Products</span>
+                  <ArrowRight className="ml-2 w-3 h-3 md:w-4 md:h-4" />
                 </Link>
               </Button>
-              <Button size="lg" variant="outline" asChild className="bg-white/95 text-teal-700 border-2 border-white hover:bg-white backdrop-blur-sm text-base px-8">
+              <Button size="lg" variant="outline" asChild className="bg-white/95 text-teal-700 border-2 border-white hover:bg-white backdrop-blur-sm text-sm md:text-base px-6 md:px-8 w-full sm:w-auto">
                 <Link to="/register">
-                  <CreditCard className="w-5 h-5 mr-2" />
-                  Request Credit Account
+                  <CreditCard className="w-4 h-4 md:w-5 md:h-5 mr-2" />
+                  <span>Request Credit Account</span>
                 </Link>
               </Button>
             </div>
 
             {/* Animated Trust Stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8 max-w-4xl mx-auto px-4">
               {[
                 { value: '10,000+', label: 'Products', icon: Package },
                 { value: '500+', label: 'Customers', icon: Users },
@@ -453,11 +454,11 @@ export function HomePage() {
                 { value: '98%', label: 'Satisfaction', icon: Star }
               ].map((stat, index) => (
                 <div key={index} className="text-center group">
-                  <div className="inline-flex items-center justify-center w-12 h-12 bg-white/10 rounded-full mb-3 group-hover:bg-white/20 transition">
-                    <stat.icon className="w-6 h-6 text-white" />
+                  <div className="inline-flex items-center justify-center w-10 h-10 md:w-12 md:h-12 bg-white/10 rounded-full mb-2 md:mb-3 group-hover:bg-white/20 transition">
+                    <stat.icon className="w-5 h-5 md:w-6 md:h-6 text-white" />
                   </div>
-                  <div className="text-3xl font-bold text-white mb-1">{stat.value}</div>
-                  <div className="text-sm text-teal-100">{stat.label}</div>
+                  <div className="text-2xl md:text-3xl font-bold text-white mb-1">{stat.value}</div>
+                  <div className="text-xs md:text-sm text-teal-100">{stat.label}</div>
                 </div>
               ))}
             </div>
@@ -467,9 +468,9 @@ export function HomePage() {
       </section>
 
       {/* Quick Actions Bar - New Section */}
-      <section className="py-8 bg-gray-50 border-b border-gray-200">
+      <section className="py-6 md:py-8 bg-gray-50 border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
             {[
               { icon: Zap, label: 'Quick Order', desc: 'Bulk upload CSV', link: '/bulk-order' },
               { icon: Download, label: 'Product Catalog', desc: 'Download PDF', link: '#' },
@@ -479,13 +480,13 @@ export function HomePage() {
               <Link
                 key={index}
                 to={action.link}
-                className="flex items-center gap-4 p-4 bg-white rounded-xl hover:shadow-md transition-all group border border-gray-200 hover:border-teal-300"
+                className="flex items-center gap-3 md:gap-4 p-3 md:p-4 bg-white rounded-lg md:rounded-xl hover:shadow-md transition-all group border border-gray-200 hover:border-teal-300"
               >
-                <div className="w-12 h-12 bg-gradient-to-br from-teal-100 to-indigo-100 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <action.icon className="w-6 h-6 text-teal-600" />
+                <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-teal-100 to-indigo-100 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0">
+                  <action.icon className="w-5 h-5 md:w-6 md:h-6 text-teal-600" />
                 </div>
                 <div>
-                  <div className="font-semibold text-gray-900 group-hover:text-teal-600 transition">{action.label}</div>
+                  <div className="font-semibold text-sm md:text-base text-gray-900 group-hover:text-teal-600 transition">{action.label}</div>
                   <div className="text-xs text-gray-500">{action.desc}</div>
                 </div>
               </Link>
@@ -495,31 +496,31 @@ export function HomePage() {
       </section>
 
       {/* Industry Solutions - Horizontal Banner Style */}
-      <section className="py-12 bg-gradient-to-r from-teal-600 to-indigo-600">
+      <section className="py-8 md:py-12 bg-gradient-to-r from-teal-600 to-indigo-600">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-2 gap-8 items-center">
+          <div className="grid md:grid-cols-2 gap-6 md:gap-8 items-center">
             <div className="text-white">
-              <h2 className="text-3xl font-bold mb-4">Specialized Solutions for Every Lab</h2>
-              <p className="text-teal-50 mb-6 text-lg">
+              <h2 className="text-2xl md:text-3xl font-bold mb-3 md:mb-4">Specialized Solutions for Every Lab</h2>
+              <p className="text-teal-50 mb-4 md:mb-6 text-base md:text-lg">
                 Whether you're running cutting-edge research or clinical diagnostics, we provide tailored product selections and expert support.
               </p>
-              <div className="flex flex-wrap gap-3">
-                <Badge className="bg-white/20 text-white border-0 hover:bg-white/30">Research Labs</Badge>
-                <Badge className="bg-white/20 text-white border-0 hover:bg-white/30">Clinical Diagnostics</Badge>
-                <Badge className="bg-white/20 text-white border-0 hover:bg-white/30">Academic Institutions</Badge>
-                <Badge className="bg-white/20 text-white border-0 hover:bg-white/30">Industrial R&D</Badge>
+              <div className="flex flex-wrap gap-2 md:gap-3">
+                <Badge className="bg-white/20 text-white border-0 hover:bg-white/30 text-xs md:text-sm">Research Labs</Badge>
+                <Badge className="bg-white/20 text-white border-0 hover:bg-white/30 text-xs md:text-sm">Clinical Diagnostics</Badge>
+                <Badge className="bg-white/20 text-white border-0 hover:bg-white/30 text-xs md:text-sm">Academic Institutions</Badge>
+                <Badge className="bg-white/20 text-white border-0 hover:bg-white/30 text-xs md:text-sm">Industrial R&D</Badge>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20">
-                <div className="text-4xl mb-3">🔬</div>
-                <div className="text-white font-semibold mb-2">Research Labs</div>
-                <div className="text-sm text-teal-100">High-purity chemicals & custom synthesis</div>
+            <div className="grid grid-cols-2 gap-3 md:gap-4">
+              <div className="bg-white/10 backdrop-blur-sm rounded-lg md:rounded-xl p-4 md:p-6 border border-white/20">
+                <div className="text-3xl md:text-4xl mb-2 md:mb-3">🔬</div>
+                <div className="text-white font-semibold mb-1 md:mb-2 text-sm md:text-base">Research Labs</div>
+                <div className="text-xs md:text-sm text-teal-100">High-purity chemicals & custom synthesis</div>
               </div>
-              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20">
-                <div className="text-4xl mb-3">🏥</div>
-                <div className="text-white font-semibold mb-2">Clinical Labs</div>
-                <div className="text-sm text-teal-100">FDA-approved diagnostic reagents</div>
+              <div className="bg-white/10 backdrop-blur-sm rounded-lg md:rounded-xl p-4 md:p-6 border border-white/20">
+                <div className="text-3xl md:text-4xl mb-2 md:mb-3">🏥</div>
+                <div className="text-white font-semibold mb-1 md:mb-2 text-sm md:text-base">Clinical Labs</div>
+                <div className="text-xs md:text-sm text-teal-100">FDA-approved diagnostic reagents</div>
               </div>
             </div>
           </div>
@@ -527,14 +528,14 @@ export function HomePage() {
       </section>
 
       {/* Featured Categories */}
-      <section className="py-16 bg-gradient-to-b from-gray-50 to-white">
+      <section className="py-12 md:py-16 bg-gradient-to-b from-gray-50 to-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">Shop by Category</h2>
-            <p className="text-lg text-gray-600">Browse our extensive range of laboratory supplies</p>
+          <div className="text-center mb-8 md:mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3 md:mb-4">Shop by Category</h2>
+            <p className="text-base md:text-lg text-gray-600">Browse our extensive range of laboratory supplies</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
             {categories.map((category) => (
               <Link
                 key={category.id}
@@ -574,16 +575,16 @@ export function HomePage() {
 
       {/* Popular Products - Enhanced */}
       {popularProducts.length > 0 && (
-        <section className="py-20 bg-white">
+        <section className="py-12 md:py-20 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between mb-12">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8 md:mb-12 gap-4">
               <div>
-                <div className="inline-flex items-center gap-2 mb-3">
-                  <Sparkles className="w-6 h-6 text-amber-500" />
-                  <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100">Best Sellers</Badge>
+                <div className="inline-flex items-center gap-2 mb-2 md:mb-3">
+                  <Sparkles className="w-5 h-5 md:w-6 md:h-6 text-amber-500" />
+                  <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100 text-xs md:text-sm">Best Sellers</Badge>
                 </div>
-                <h2 className="text-4xl font-bold text-gray-900 mb-2">Popular Products</h2>
-                <p className="text-xl text-gray-600">Most ordered items this month</p>
+                <h2 className="text-2xl md:text-4xl font-bold text-gray-900 mb-1 md:mb-2">Popular Products</h2>
+                <p className="text-base md:text-xl text-gray-600">Most ordered items this month</p>
               </div>
               <Button variant="outline" asChild className="hidden md:flex border-2 border-teal-600 text-teal-700 hover:bg-teal-50">
                 <Link to="/products">
@@ -593,7 +594,7 @@ export function HomePage() {
               </Button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
               {popularProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -609,15 +610,15 @@ export function HomePage() {
       )}
 
       {/* Customer Testimonials - New Section */}
-      <section className="py-20 bg-gray-50">
+      <section className="py-12 md:py-20 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <Badge className="mb-4 bg-gradient-to-r from-amber-400 to-orange-500 text-white">Customer Success</Badge>
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">Trusted by Leading Organizations</h2>
-            <p className="text-xl text-gray-600">Real results from real customers</p>
+          <div className="text-center mb-8 md:mb-16">
+            <Badge className="mb-3 md:mb-4 bg-gradient-to-r from-amber-400 to-orange-500 text-white text-xs md:text-sm">Customer Success</Badge>
+            <h2 className="text-2xl md:text-4xl font-bold text-gray-900 mb-3 md:mb-4">Trusted by Leading Organizations</h2>
+            <p className="text-base md:text-xl text-gray-600">Real results from real customers</p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-3 gap-6 md:gap-8">
             {[
               {
                 quote: "ProtonLabs has streamlined our procurement process. Same-day delivery and credit terms are game-changers.",
@@ -671,14 +672,14 @@ export function HomePage() {
       </section>
 
       {/* Why Choose Us - Enhanced with better visuals */}
-      <section className="py-20 bg-white">
+      <section className="py-12 md:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">Why Choose ProtonLabs</h2>
-            <p className="text-xl text-gray-600">Your trusted partner for laboratory supplies</p>
+          <div className="text-center mb-8 md:mb-16">
+            <h2 className="text-2xl md:text-4xl font-bold text-gray-900 mb-3 md:mb-4">Why Choose ProtonLabs</h2>
+            <p className="text-base md:text-xl text-gray-600">Your trusted partner for laboratory supplies</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8">
             {[
               {
                 icon: FileText,
@@ -730,11 +731,11 @@ export function HomePage() {
               }
             ].map((feature, index) => (
               <Card key={index} className="relative overflow-hidden hover:shadow-xl transition-all group border-t-4 h-full" style={{ borderTopColor: feature.borderColor }}>
-                <CardContent className="p-6 flex flex-col h-full">
-                  <div className={`w-14 h-14 ${feature.bgColor} rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                    <feature.icon className={`w-7 h-7 ${feature.iconColor}`} />
+                <CardContent className="p-4 md:p-6 flex flex-col h-full">
+                  <div className={`w-12 h-12 md:w-14 md:h-14 ${feature.bgColor} rounded-lg md:rounded-xl flex items-center justify-center mb-3 md:mb-4 group-hover:scale-110 transition-transform`}>
+                    <feature.icon className={`w-6 h-6 md:w-7 md:h-7 ${feature.iconColor}`} />
                   </div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-2">{feature.title}</h3>
+                  <h3 className="text-base md:text-lg font-bold text-gray-900 mb-2">{feature.title}</h3>
                   <p className="text-sm text-gray-600 leading-relaxed flex-grow">{feature.desc}</p>
                 </CardContent>
               </Card>
@@ -744,17 +745,17 @@ export function HomePage() {
       </section>
 
       {/* Compliance & Trust Bar - Integrated */}
-      <section className="py-8 bg-white border-y border-gray-200">
+      <section className="py-6 md:py-8 bg-white border-y border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-6">
+          <div className="flex flex-col md:flex-row flex-wrap items-center justify-between gap-4 md:gap-6">
             <div className="flex items-center gap-3">
-              <Award className="w-10 h-10 text-teal-600" />
+              <Award className="w-8 h-8 md:w-10 md:h-10 text-teal-600" />
               <div>
-                <div className="font-bold text-gray-900">Certified & Compliant</div>
-                <div className="text-sm text-gray-600">Trusted by 500+ organizations</div>
+                <div className="font-bold text-gray-900 text-sm md:text-base">Certified & Compliant</div>
+                <div className="text-xs md:text-sm text-gray-600">Trusted by 500+ organizations</div>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-6 text-sm text-gray-600">
+            <div className="flex flex-wrap items-center justify-center gap-3 md:gap-6 text-xs md:text-sm text-gray-600">
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 bg-teal-500 rounded-full"></div>
                 <span>ISO 9001 Certified</span>
@@ -781,23 +782,23 @@ export function HomePage() {
       </section>
 
       {/* Credit Account CTA - Split Layout */}
-      <section className="py-16 bg-gray-900">
+      <section className="py-12 md:py-16 bg-gray-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+          <div className="grid lg:grid-cols-2 gap-8 md:gap-12 items-center">
             {/* Left Side - Content */}
             <div className="text-white">
-              <div className="inline-flex items-center gap-2 bg-teal-500/20 rounded-full px-4 py-2 mb-6">
-                <CreditCard className="w-5 h-5 text-teal-400" />
-                <span className="text-teal-400 font-medium text-sm">Credit Account Benefits</span>
+              <div className="inline-flex items-center gap-2 bg-teal-500/20 rounded-full px-3 md:px-4 py-1.5 md:py-2 mb-4 md:mb-6">
+                <CreditCard className="w-4 h-4 md:w-5 md:h-5 text-teal-400" />
+                <span className="text-teal-400 font-medium text-xs md:text-sm">Credit Account Benefits</span>
               </div>
-              <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 md:mb-4">
                 Flexible Payment Terms for Your Organization
               </h2>
-              <p className="text-gray-300 text-lg mb-8">
+              <p className="text-gray-300 text-base md:text-lg mb-6 md:mb-8">
                 Focus on your research while we handle the paperwork. Get approved credit terms and streamline your procurement.
               </p>
 
-              <div className="space-y-3 mb-8">
+              <div className="space-y-2.5 md:space-y-3 mb-6 md:mb-8">
                 {[
                   { text: 'Net 15/30/45 payment terms', icon: Clock },
                   { text: 'Dedicated account manager', icon: Users },
@@ -805,15 +806,15 @@ export function HomePage() {
                   { text: 'Quick approval process', icon: Zap }
                 ].map((benefit, index) => (
                   <div key={index} className="flex items-center gap-3">
-                    <div className="w-8 h-8 bg-teal-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                      <benefit.icon className="w-4 h-4 text-teal-400" />
+                    <div className="w-7 h-7 md:w-8 md:h-8 bg-teal-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <benefit.icon className="w-3.5 h-3.5 md:w-4 md:h-4 text-teal-400" />
                     </div>
-                    <span className="text-gray-200">{benefit.text}</span>
+                    <span className="text-gray-200 text-sm md:text-base">{benefit.text}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-4">
+              <div className="flex flex-col sm:flex-row gap-3 md:gap-4">
                 <Button size="lg" asChild className="bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white shadow-xl">
                   <Link to="/register">
                     Apply Now
@@ -831,14 +832,14 @@ export function HomePage() {
 
             {/* Right Side - Stats Card */}
             <div className="relative">
-              <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-8 border border-gray-700">
+              <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-xl md:rounded-2xl p-6 md:p-8 border border-gray-700">
                 <div className="mb-6">
-                  <div className="text-sm text-gray-400 mb-2">Average Approval Time</div>
-                  <div className="text-4xl font-bold text-white mb-1">24 Hours</div>
-                  <div className="text-sm text-teal-400">For verified organizations</div>
+                  <div className="text-xs md:text-sm text-gray-400 mb-2">Average Approval Time</div>
+                  <div className="text-3xl md:text-4xl font-bold text-white mb-1">24 Hours</div>
+                  <div className="text-xs md:text-sm text-teal-400">For verified organizations</div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 pt-6 border-t border-gray-700">
+                <div className="grid grid-cols-2 gap-3 md:gap-4 pt-6 border-t border-gray-700">
                   <div>
                     <div className="text-2xl font-bold text-white mb-1">500+</div>
                     <div className="text-xs text-gray-400">Organizations Trust Us</div>
@@ -874,14 +875,14 @@ export function HomePage() {
       </section>
 
       {/* Footer - Enhanced */}
-      <footer className="bg-gray-900 text-gray-300 py-16">
+      <footer className="bg-gray-900 text-gray-300 py-12 md:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
-            <div>
-              <h3 className="text-white text-2xl font-bold mb-4 bg-gradient-to-r from-teal-400 to-indigo-400 bg-clip-text text-transparent">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 md:gap-12 mb-8 md:mb-12">
+            <div className="sm:col-span-2 md:col-span-1">
+              <h3 className="text-white text-xl md:text-2xl font-bold mb-3 md:mb-4 bg-gradient-to-r from-teal-400 to-indigo-400 bg-clip-text text-transparent">
                 ProtonLabs
               </h3>
-              <p className="text-gray-400 mb-4">
+              <p className="text-gray-400 mb-4 text-sm md:text-base">
                 Your trusted partner for laboratory supplies and chemicals across India.
               </p>
               <div className="flex gap-3">
@@ -898,8 +899,8 @@ export function HomePage() {
             </div>
 
             <div>
-              <h4 className="text-white font-semibold mb-4 text-lg">Products</h4>
-              <ul className="space-y-3 text-sm">
+              <h4 className="text-white font-semibold mb-3 md:mb-4 text-base md:text-lg">Products</h4>
+              <ul className="space-y-2 md:space-y-3 text-sm">
                 <li><Link to="/products" className="hover:text-teal-400 transition">Browse All</Link></li>
                 <li><Link to="/products?category=1" className="hover:text-teal-400 transition">Chemicals</Link></li>
                 <li><Link to="/products?category=2" className="hover:text-teal-400 transition">Laboratory Equipment</Link></li>
@@ -908,8 +909,8 @@ export function HomePage() {
             </div>
 
             <div>
-              <h4 className="text-white font-semibold mb-4 text-lg">Company</h4>
-              <ul className="space-y-3 text-sm">
+              <h4 className="text-white font-semibold mb-3 md:mb-4 text-base md:text-lg">Company</h4>
+              <ul className="space-y-2 md:space-y-3 text-sm">
                 <li><Link to="/about" className="hover:text-teal-400 transition">About Us</Link></li>
                 <li><Link to="/contact" className="hover:text-teal-400 transition">Contact</Link></li>
                 <li><Link to="/register" className="hover:text-teal-400 transition">Create Account</Link></li>
@@ -918,8 +919,8 @@ export function HomePage() {
             </div>
 
             <div>
-              <h4 className="text-white font-semibold mb-4 text-lg">Contact</h4>
-              <ul className="space-y-3 text-sm">
+              <h4 className="text-white font-semibold mb-3 md:mb-4 text-base md:text-lg">Contact</h4>
+              <ul className="space-y-2 md:space-y-3 text-sm">
                 <li className="flex items-center gap-2">
                   <MessageCircle className="w-4 h-4 text-teal-400" />
                   <span>24/7 Support</span>
@@ -931,10 +932,10 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="border-t border-gray-800 pt-8">
-            <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-              <p className="text-sm text-gray-400">&copy; 2024 ProtonLabs. All rights reserved.</p>
-              <div className="flex gap-6 text-sm">
+          <div className="border-t border-gray-800 pt-6 md:pt-8">
+            <div className="flex flex-col md:flex-row justify-between items-center gap-3 md:gap-4">
+              <p className="text-xs md:text-sm text-gray-400">&copy; 2024 ProtonLabs. All rights reserved.</p>
+              <div className="flex flex-wrap justify-center gap-4 md:gap-6 text-xs md:text-sm">
                 <Link to="/privacy" className="hover:text-teal-400 transition">Privacy Policy</Link>
                 <Link to="/terms" className="hover:text-teal-400 transition">Terms of Service</Link>
                 <Link to="/shipping" className="hover:text-teal-400 transition">Shipping Policy</Link>
