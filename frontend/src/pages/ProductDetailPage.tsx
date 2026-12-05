@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ShoppingCart, Package, Minus, Plus } from 'lucide-react';
+import { ArrowLeft, ShoppingCart, Package, Minus, Plus, CheckCircle2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { productService, Product } from '../services/product.service';
 import { useCart } from '../contexts/CartContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -81,16 +82,24 @@ export function ProductDetailPage() {
     }
 
     if (user.role !== 'customer') {
-      alert('Only customers can add items to cart');
+      toast.error('Only customers can add items to cart');
       return;
     }
 
     setAdding(true);
     try {
       await addToCart(product.id, quantity);
-      alert('Added to cart!');
+      toast.success(
+        <div className="flex items-center gap-2">
+          <CheckCircle2 className="w-5 h-5 text-green-600" />
+          <div>
+            <p className="font-semibold">Added to cart!</p>
+            <p className="text-sm text-gray-600">{quantity}x {product.name}</p>
+          </div>
+        </div>
+      );
     } catch (error: any) {
-      alert(error.response?.data?.error?.message || 'Failed to add to cart');
+      toast.error(error.response?.data?.error?.message || 'Failed to add to cart');
     } finally {
       setAdding(false);
     }

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ShoppingCart } from 'lucide-react';
+import { ShoppingCart, CheckCircle2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { Product } from '../services/product.service';
 import { Card, CardContent } from './ui/card';
 import { Badge } from './ui/badge';
@@ -27,11 +28,24 @@ export function ProductCard({ product, onQuickAdd, viewMode = 'grid' }: ProductC
     setIsAdding(true);
     try {
       await cartService.addToCart(product.id, 1);
+
+      // Show success toast with product info
+      toast.success(
+        <div className="flex items-center gap-2">
+          <CheckCircle2 className="w-5 h-5 text-green-600" />
+          <div>
+            <p className="font-semibold">Added to cart!</p>
+            <p className="text-sm text-gray-600">{product.name}</p>
+          </div>
+        </div>
+      );
+
       if (onQuickAdd) {
         onQuickAdd(product.id);
       }
     } catch (error) {
       console.error('Failed to add to cart:', error);
+      toast.error('Failed to add product to cart');
     } finally {
       setIsAdding(false);
     }
@@ -139,11 +153,11 @@ export function ProductCard({ product, onQuickAdd, viewMode = 'grid' }: ProductC
   // Grid view layout (default)
   return (
     <Card
-      className="group relative overflow-hidden hover:shadow-xl hover:border-teal-400 transition-all duration-300 hover:scale-[1.02] cursor-pointer"
+      className="group relative overflow-hidden hover:shadow-xl hover:border-teal-400 transition-all duration-300 hover:scale-[1.02]"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <Link to={`/products/${product.id}`} className="block">
+      <Link to={`/products/${product.id}`} className="block cursor-pointer">
         {/* Product Image Placeholder */}
         <div className="relative aspect-square bg-gradient-to-br from-teal-50 via-indigo-50 to-teal-100 overflow-hidden">
           <div className="absolute inset-0 flex items-center justify-center">
@@ -216,21 +230,23 @@ export function ProductCard({ product, onQuickAdd, viewMode = 'grid' }: ProductC
               {product.in_stock ? 'In Stock' : 'Out of Stock'}
             </Badge>
           </div>
-
-          {/* Quick Add Button - Shows on Hover */}
-          <div className={`mt-3 transition-all duration-200 ${isHovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}>
-            <Button
-              size="sm"
-              className="w-full shadow-md hover:shadow-lg cursor-pointer"
-              onClick={handleQuickAdd}
-              disabled={!product.in_stock || isAdding}
-            >
-              <ShoppingCart className="w-4 h-4 mr-2" />
-              {isAdding ? 'Adding...' : 'Quick Add'}
-            </Button>
-          </div>
         </CardContent>
       </Link>
+
+      {/* Quick Add Button - Shows on Hover - Outside Link */}
+      <div className="px-4 pb-4">
+        <div className={`transition-all duration-200 ${isHovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}>
+          <Button
+            size="sm"
+            className="w-full shadow-md hover:shadow-lg cursor-pointer"
+            onClick={handleQuickAdd}
+            disabled={!product.in_stock || isAdding}
+          >
+            <ShoppingCart className="w-4 h-4 mr-2" />
+            {isAdding ? 'Adding...' : 'Quick Add'}
+          </Button>
+        </div>
+      </div>
     </Card>
   );
 }
