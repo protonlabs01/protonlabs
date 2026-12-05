@@ -155,17 +155,14 @@ export function AdminQuotationsPage() {
                 </Select>
               </div>
 
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2 invisible">
-                  Actions
-                </label>
+              <div className="flex items-end">
                 <Button
                   onClick={() => {
                     setSearchTerm('');
                     setStatusFilter('');
                   }}
                   variant="outline"
-                  className="w-full h-[42px] border-2 border-gray-300 hover:bg-gray-50"
+                  className="h-[42px] px-6 border-2 border-gray-300 hover:bg-gray-50"
                 >
                   <X className="w-4 h-4 mr-2" />
                   Clear
