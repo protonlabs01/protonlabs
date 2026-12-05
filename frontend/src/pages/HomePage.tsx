@@ -111,9 +111,11 @@ export function HomePage() {
           <div className="flex items-center justify-between gap-8">
             {/* Logo */}
             <Link to="/" className="flex items-center gap-2 group">
-              <div className="w-10 h-10 bg-gradient-to-br from-teal-600 to-indigo-600 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
-                <span className="text-white font-bold text-xl">P</span>
-              </div>
+              <img
+                src="/protonlabs-logo.jpg"
+                alt="ProtonLabs"
+                className="h-10 w-10 rounded-lg object-cover ring-2 ring-teal-500/30 group-hover:ring-teal-500/50 group-hover:scale-110 transition-all"
+              />
               <div>
                 <div className="text-xl font-bold bg-gradient-to-r from-teal-600 via-indigo-600 to-amber-500 bg-clip-text text-transparent">
                   ProtonLabs
@@ -879,9 +881,16 @@ export function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 md:gap-12 mb-8 md:mb-12">
             <div className="sm:col-span-2 md:col-span-1">
-              <h3 className="text-white text-xl md:text-2xl font-bold mb-3 md:mb-4 bg-gradient-to-r from-teal-400 to-indigo-400 bg-clip-text text-transparent">
-                ProtonLabs
-              </h3>
+              <div className="flex items-center gap-2 mb-3 md:mb-4">
+                <img
+                  src="/protonlabs-logo.jpg"
+                  alt="ProtonLabs"
+                  className="h-12 w-12 rounded-lg object-cover ring-2 ring-teal-500/30"
+                />
+                <h3 className="text-white text-xl md:text-2xl font-bold bg-gradient-to-r from-teal-400 to-indigo-400 bg-clip-text text-transparent">
+                  ProtonLabs
+                </h3>
+              </div>
               <p className="text-gray-400 mb-4 text-sm md:text-base">
                 Your trusted partner for laboratory supplies and chemicals across India.
               </p>

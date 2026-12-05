@@ -91,9 +91,19 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       <div className="flex items-center justify-between p-6 border-b border-gray-700">
         <Link
           to="/admin/dashboard"
-          className="text-xl font-bold bg-gradient-to-r from-teal-400 via-indigo-400 to-amber-400 bg-clip-text text-transparent"
+          className="flex items-center gap-3"
         >
-          ProtonLabs Admin
+          <img
+            src="/protonlabs-logo.jpg"
+            alt="ProtonLabs"
+            className="h-10 w-10 rounded-lg object-cover ring-2 ring-teal-400/50"
+          />
+          <div>
+            <div className="text-lg font-bold bg-gradient-to-r from-teal-400 via-indigo-400 to-amber-400 bg-clip-text text-transparent">
+              ProtonLabs
+            </div>
+            <div className="text-xs text-gray-400">Admin Panel</div>
+          </div>
         </Link>
         <button
           onClick={() => setSidebarOpen(false)}

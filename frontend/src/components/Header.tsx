@@ -15,9 +15,16 @@ export function Header() {
           {/* Logo */}
           <Link
             to="/"
-            className="text-xl md:text-2xl font-bold bg-gradient-to-r from-teal-600 via-indigo-600 to-amber-500 bg-clip-text text-transparent whitespace-nowrap cursor-pointer"
+            className="flex items-center gap-2 cursor-pointer"
           >
-            ProtonLabs
+            <img
+              src="/protonlabs-logo.jpg"
+              alt="ProtonLabs"
+              className="h-10 w-10 rounded-lg object-cover ring-2 ring-teal-500/30 hover:ring-teal-500/50 transition-all"
+            />
+            <span className="hidden sm:block text-xl md:text-2xl font-bold bg-gradient-to-r from-teal-600 via-indigo-600 to-amber-500 bg-clip-text text-transparent whitespace-nowrap">
+              ProtonLabs
+            </span>
           </Link>
 
           {/* Search Bar */}
