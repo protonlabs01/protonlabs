@@ -1,6 +1,29 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import {
+  Building2,
+  User,
+  Mail,
+  Phone,
+  FileText,
+  MapPin,
+  CreditCard,
+  TrendingUp,
+  AlertCircle,
+  Calendar,
+  CheckCircle,
+  X,
+  Save,
+  Edit,
+  ShoppingCart,
+  Search,
+} from 'lucide-react';
 import { adminService } from '../../services/admin.service';
+import { AdminLayout } from '../../components/AdminLayout';
+import { Card, CardContent } from '../../components/ui/card';
+import { Badge } from '../../components/ui/badge';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
 
 export function AdminCustomerDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -68,256 +91,367 @@ export function AdminCustomerDetailPage() {
     return terms.replace('net_', 'Net ') + ' days';
   };
 
-  const getOrderStatusColor = (status: string) => {
-    const colors: Record<string, string> = {
-      pending: 'bg-yellow-100 text-yellow-800',
-      confirmed: 'bg-blue-100 text-blue-800',
-      processing: 'bg-purple-100 text-purple-800',
-      shipped: 'bg-indigo-100 text-indigo-800',
-      delivered: 'bg-green-100 text-green-800',
-      cancelled: 'bg-red-100 text-red-800',
+  const getOrderStatusVariant = (status: string): 'success' | 'warning' | 'error' | 'default' => {
+    const map: Record<string, 'success' | 'warning' | 'error' | 'default'> = {
+      pending: 'warning',
+      confirmed: 'default',
+      processing: 'default',
+      shipped: 'default',
+      delivered: 'success',
+      cancelled: 'error',
     };
-    return colors[status] || 'bg-gray-100 text-gray-800';
+    return map[status] || 'default';
   };
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-      </div>
+      <AdminLayout>
+        <div className="flex items-center justify-center py-20">
+          <div className="inline-flex flex-col items-center gap-4">
+            <div className="relative w-16 h-16">
+              <div className="absolute inset-0 rounded-full border-4 border-teal-100"></div>
+              <div className="absolute inset-0 rounded-full border-4 border-teal-500 border-t-transparent animate-spin"></div>
+            </div>
+            <p className="text-gray-600 font-medium">Loading customer...</p>
+          </div>
+        </div>
+      </AdminLayout>
     );
   }
 
   if (!customer) {
     return (
-      <div className="min-h-screen bg-gray-50 py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-center text-gray-600">Customer not found</p>
+      <AdminLayout>
+        <div className="text-center py-12">
+          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Search className="w-8 h-8 text-gray-400" />
+          </div>
+          <h3 className="text-lg font-semibold text-gray-900 mb-1">Customer not found</h3>
+          <p className="text-sm text-gray-600">The customer you're looking for doesn't exist</p>
         </div>
-      </div>
+      </AdminLayout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <AdminLayout>
+      <div className="max-w-7xl mx-auto">
+        {/* Page Header */}
         <div className="mb-6">
-          <Link to="/admin/customers" className="text-blue-600 hover:underline">
-            ← Back to Customers
-          </Link>
-        </div>
-
-        {/* Customer Info */}
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-          <h1 className="text-2xl font-bold text-gray-900 mb-6">
-            {customer.organization_name}
-          </h1>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <h3 className="font-semibold text-gray-900 mb-2">Contact Information</h3>
-              <div className="text-gray-600 space-y-1">
-                <p>
-                  <strong>Contact Person:</strong> {customer.contact_person_name}
-                </p>
-                <p>
-                  <strong>Email:</strong> {customer.email}
-                </p>
-                <p>
-                  <strong>Phone:</strong> {customer.phone}
-                </p>
-                <p>
-                  <strong>GSTIN:</strong> {customer.gstin}
-                </p>
-                <p>
-                  <strong>Account Status:</strong>{' '}
-                  <span
-                    className={`px-2 py-1 rounded text-xs ${
-                      customer.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                    }`}
-                  >
-                    {customer.is_active ? 'Active' : 'Inactive'}
-                  </span>
-                </p>
-              </div>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-gradient-to-br from-amber-100 to-orange-100 rounded-lg flex items-center justify-center">
+              <Building2 className="w-6 h-6 text-amber-600" />
             </div>
-
             <div>
-              <h3 className="font-semibold text-gray-900 mb-2">Billing Address</h3>
-              <div className="text-gray-600">
-                <p>{customer.billing_address.line1}</p>
-                {customer.billing_address.line2 && <p>{customer.billing_address.line2}</p>}
-                <p>
-                  {customer.billing_address.city}, {customer.billing_address.state}{' '}
-                  {customer.billing_address.pincode}
-                </p>
-              </div>
+              <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+                {customer.organization_name}
+              </h1>
+              <p className="text-sm text-gray-600">Customer Details & Order History</p>
             </div>
           </div>
+        </div>
+
+        {/* Customer Information */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          {/* Contact Information */}
+          <Card className="shadow-lg border-2 border-blue-200">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-2 mb-4">
+                <User className="w-5 h-5 text-blue-600" />
+                <h3 className="text-lg font-bold text-gray-900">Contact Information</h3>
+              </div>
+              <div className="space-y-3">
+                <div className="flex items-start gap-3">
+                  <User className="w-4 h-4 text-gray-500 mt-0.5" />
+                  <div>
+                    <p className="text-xs text-gray-500">Contact Person</p>
+                    <p className="text-sm font-semibold text-gray-900">{customer.contact_person_name}</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <Mail className="w-4 h-4 text-gray-500 mt-0.5" />
+                  <div>
+                    <p className="text-xs text-gray-500">Email</p>
+                    <p className="text-sm font-semibold text-gray-900">{customer.email}</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <Phone className="w-4 h-4 text-gray-500 mt-0.5" />
+                  <div>
+                    <p className="text-xs text-gray-500">Phone</p>
+                    <p className="text-sm font-semibold text-gray-900">{customer.phone}</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <FileText className="w-4 h-4 text-gray-500 mt-0.5" />
+                  <div>
+                    <p className="text-xs text-gray-500">GSTIN</p>
+                    <p className="text-sm font-mono font-semibold text-gray-900">{customer.gstin}</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <CheckCircle className="w-4 h-4 text-gray-500 mt-0.5" />
+                  <div>
+                    <p className="text-xs text-gray-500">Account Status</p>
+                    <Badge variant={customer.is_active ? 'success' : 'error'}>
+                      {customer.is_active ? 'Active' : 'Inactive'}
+                    </Badge>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Billing Address */}
+          <Card className="shadow-lg border-2 border-indigo-200">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-2 mb-4">
+                <MapPin className="w-5 h-5 text-indigo-600" />
+                <h3 className="text-lg font-bold text-gray-900">Billing Address</h3>
+              </div>
+              <div className="text-sm text-gray-700 leading-relaxed">
+                <p className="font-semibold">{customer.billing_address.line1}</p>
+                {customer.billing_address.line2 && (
+                  <p className="font-semibold">{customer.billing_address.line2}</p>
+                )}
+                <p className="mt-2">
+                  {customer.billing_address.city}, {customer.billing_address.state}
+                </p>
+                <p>{customer.billing_address.pincode}</p>
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         {/* Credit Information */}
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-xl font-semibold text-gray-900">Credit Information</h2>
-            {!showCreditForm && (
-              <button
-                onClick={() => setShowCreditForm(true)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-              >
-                {customer.has_credit ? 'Update Credit' : 'Approve Credit'}
-              </button>
-            )}
-          </div>
-
-          {customer.has_credit && !showCreditForm ? (
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <p className="text-sm text-gray-600 mb-1">Credit Limit</p>
-                <p className="text-xl font-bold text-gray-900">
-                  {formatCurrency(customer.credit_limit)}
-                </p>
+        <Card className="shadow-lg mb-6 border-2 border-green-200">
+          <CardContent className="p-6">
+            <div className="flex justify-between items-center mb-6">
+              <div className="flex items-center gap-2">
+                <CreditCard className="w-5 h-5 text-green-600" />
+                <h2 className="text-xl font-bold text-gray-900">Credit Information</h2>
               </div>
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <p className="text-sm text-gray-600 mb-1">Available Credit</p>
-                <p className="text-xl font-bold text-green-600">
-                  {formatCurrency(customer.available_credit)}
-                </p>
-              </div>
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <p className="text-sm text-gray-600 mb-1">Outstanding Balance</p>
-                <p className="text-xl font-bold text-orange-600">
-                  {formatCurrency(customer.outstanding_balance)}
-                </p>
-              </div>
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <p className="text-sm text-gray-600 mb-1">Payment Terms</p>
-                <p className="text-xl font-bold text-gray-900">
-                  {formatPaymentTerms(customer.payment_terms)}
-                </p>
-              </div>
+              {!showCreditForm && (
+                <Button
+                  onClick={() => setShowCreditForm(true)}
+                  className="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700"
+                >
+                  <Edit className="w-4 h-4 mr-2" />
+                  {customer.has_credit ? 'Update Credit' : 'Approve Credit'}
+                </Button>
+              )}
             </div>
-          ) : showCreditForm ? (
-            <form onSubmit={handleSetCredit} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Credit Limit (₹) *
-                  </label>
-                  <input
-                    type="number"
-                    value={creditLimit}
-                    onChange={(e) => setCreditLimit(e.target.value)}
-                    min="0"
-                    step="0.01"
-                    required
-                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 px-3 py-2 border"
-                  />
+
+            {customer.has_credit && !showCreditForm ? (
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <Card className="border-2 border-indigo-200 bg-gradient-to-br from-indigo-50 to-white">
+                  <CardContent className="p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <CreditCard className="w-4 h-4 text-indigo-600" />
+                      <p className="text-xs font-semibold text-gray-700 uppercase">Credit Limit</p>
+                    </div>
+                    <p className="text-2xl font-bold text-gray-900">
+                      {formatCurrency(customer.credit_limit)}
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-2 border-green-200 bg-gradient-to-br from-green-50 to-white">
+                  <CardContent className="p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <TrendingUp className="w-4 h-4 text-green-600" />
+                      <p className="text-xs font-semibold text-gray-700 uppercase">Available</p>
+                    </div>
+                    <p className="text-2xl font-bold text-green-600">
+                      {formatCurrency(customer.available_credit)}
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-2 border-orange-200 bg-gradient-to-br from-orange-50 to-white">
+                  <CardContent className="p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <AlertCircle className="w-4 h-4 text-orange-600" />
+                      <p className="text-xs font-semibold text-gray-700 uppercase">Outstanding</p>
+                    </div>
+                    <p className="text-2xl font-bold text-orange-600">
+                      {formatCurrency(customer.outstanding_balance)}
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-2 border-purple-200 bg-gradient-to-br from-purple-50 to-white">
+                  <CardContent className="p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Calendar className="w-4 h-4 text-purple-600" />
+                      <p className="text-xs font-semibold text-gray-700 uppercase">Terms</p>
+                    </div>
+                    <p className="text-xl font-bold text-gray-900">
+                      {formatPaymentTerms(customer.payment_terms)}
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
+            ) : showCreditForm ? (
+              <form onSubmit={handleSetCredit} className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      <div className="flex items-center gap-2">
+                        <CreditCard className="w-4 h-4 text-gray-500" />
+                        Credit Limit (₹) <span className="text-red-500">*</span>
+                      </div>
+                    </label>
+                    <Input
+                      type="number"
+                      value={creditLimit}
+                      onChange={(e) => setCreditLimit(e.target.value)}
+                      min="0"
+                      step="0.01"
+                      required
+                      placeholder="Enter credit limit"
+                      className="border-2 focus:border-green-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      <div className="flex items-center gap-2">
+                        <Calendar className="w-4 h-4 text-gray-500" />
+                        Payment Terms <span className="text-red-500">*</span>
+                      </div>
+                    </label>
+                    <select
+                      value={paymentTerms}
+                      onChange={(e) =>
+                        setPaymentTerms(
+                          e.target.value as 'net_15' | 'net_30' | 'net_45' | 'net_60'
+                        )
+                      }
+                      className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-green-500 focus:ring-green-500"
+                    >
+                      <option value="net_15">Net 15 days</option>
+                      <option value="net_30">Net 30 days</option>
+                      <option value="net_45">Net 45 days</option>
+                      <option value="net_60">Net 60 days</option>
+                    </select>
+                  </div>
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Payment Terms *
-                  </label>
-                  <select
-                    value={paymentTerms}
-                    onChange={(e) =>
-                      setPaymentTerms(
-                        e.target.value as 'net_15' | 'net_30' | 'net_45' | 'net_60'
-                      )
-                    }
-                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 px-3 py-2 border"
+                <div className="flex gap-3">
+                  <Button
+                    type="submit"
+                    disabled={updating}
+                    className="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700"
                   >
-                    <option value="net_15">Net 15 days</option>
-                    <option value="net_30">Net 30 days</option>
-                    <option value="net_45">Net 45 days</option>
-                    <option value="net_60">Net 60 days</option>
-                  </select>
+                    {updating ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                        Saving...
+                      </>
+                    ) : (
+                      <>
+                        <Save className="w-4 h-4 mr-2" />
+                        Approve Credit
+                      </>
+                    )}
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() => setShowCreditForm(false)}
+                    variant="outline"
+                    className="border-2"
+                  >
+                    <X className="w-4 h-4 mr-2" />
+                    Cancel
+                  </Button>
                 </div>
-              </div>
-
-              <div className="flex gap-4">
-                <button
-                  type="submit"
-                  disabled={updating}
-                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
-                >
-                  {updating ? 'Saving...' : 'Approve Credit'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowCreditForm(false)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          ) : (
-            <p className="text-gray-600">No credit approved for this customer yet.</p>
-          )}
-        </div>
+              </form>
+            ) : (
+              <p className="text-gray-600 flex items-center gap-2">
+                <AlertCircle className="w-5 h-5 text-gray-400" />
+                No credit approved for this customer yet.
+              </p>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Order History */}
-        <div className="bg-white rounded-lg shadow-sm p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Order History</h2>
-
-          {orders.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                      Order Number
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                      Date
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                      Payment Type
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                      Total
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                      Status
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {orders.map((order) => (
-                    <tr key={order.id}>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                        {order.order_number}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {new Date(order.created_at).toLocaleDateString()}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {order.payment_type}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {formatCurrency(order.total)}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span
-                          className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getOrderStatusColor(
-                            order.status
-                          )}`}
-                        >
-                          {order.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        <Card className="shadow-lg">
+          <CardContent className="p-0">
+            <div className="px-6 py-4 border-b bg-gray-50">
+              <div className="flex items-center gap-2">
+                <ShoppingCart className="w-5 h-5 text-gray-600" />
+                <h2 className="text-xl font-bold text-gray-900">Order History</h2>
+                <Badge variant="default" className="ml-auto bg-gray-100 text-gray-700">
+                  {orders.length} orders
+                </Badge>
+              </div>
             </div>
-          ) : (
-            <p className="text-gray-500 text-center py-6">No orders yet</p>
-          )}
-        </div>
+
+            {orders.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                        Order Number
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                        Date
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                        Payment Type
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                        Total
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                        Status
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {orders.map((order) => (
+                      <tr key={order.id} className="hover:bg-gray-50 transition">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">
+                          {order.order_number}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                          {new Date(order.created_at).toLocaleDateString('en-IN', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                          })}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 capitalize">
+                          {order.payment_type.replace('_', ' ')}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">
+                          {formatCurrency(order.total)}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <Badge variant={getOrderStatusVariant(order.status)} className="capitalize">
+                            {order.status}
+                          </Badge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="text-center py-12">
+                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <ShoppingCart className="w-8 h-8 text-gray-400" />
+                </div>
+                <h3 className="text-lg font-semibold text-gray-900 mb-1">No orders yet</h3>
+                <p className="text-sm text-gray-600">This customer hasn't placed any orders</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
       </div>
-    </div>
+    </AdminLayout>
   );
 }

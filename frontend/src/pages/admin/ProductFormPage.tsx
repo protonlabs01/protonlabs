@@ -1,7 +1,29 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
+import {
+  Package,
+  Hash,
+  FileText,
+  Tag,
+  Building2,
+  Box,
+  Ruler,
+  DollarSign,
+  Percent,
+  FolderTree,
+  TrendingUp,
+  AlertTriangle,
+  Save,
+  X,
+  Edit,
+  Plus,
+} from 'lucide-react';
 import { productService, Category } from '../../services/product.service';
 import { adminService, CreateProductData } from '../../services/admin.service';
+import { AdminLayout } from '../../components/AdminLayout';
+import { Card, CardContent } from '../../components/ui/card';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
 
 export function ProductFormPage() {
   const { id } = useParams<{ id: string }>();
@@ -108,234 +130,366 @@ export function ProductFormPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-      </div>
+      <AdminLayout>
+        <div className="flex items-center justify-center py-20">
+          <div className="inline-flex flex-col items-center gap-4">
+            <div className="relative w-16 h-16">
+              <div className="absolute inset-0 rounded-full border-4 border-teal-100"></div>
+              <div className="absolute inset-0 rounded-full border-4 border-teal-500 border-t-transparent animate-spin"></div>
+            </div>
+            <p className="text-gray-600 font-medium">Loading product...</p>
+          </div>
+        </div>
+      </AdminLayout>
     );
   }
 
-  const inputClass =
-    'mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 px-3 py-2 border';
-
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+    <AdminLayout>
+      <div className="max-w-5xl mx-auto">
+        {/* Page Header */}
         <div className="mb-6">
-          <Link to="/admin/products" className="text-blue-600 hover:underline">
-            ← Back to Products
-          </Link>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-gradient-to-br from-teal-100 to-indigo-100 rounded-lg flex items-center justify-center">
+              {isEdit ? <Edit className="w-6 h-6 text-teal-600" /> : <Plus className="w-6 h-6 text-teal-600" />}
+            </div>
+            <div>
+              <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+                {isEdit ? 'Edit Product' : 'Add New Product'}
+              </h1>
+              <p className="text-sm text-gray-600">
+                {isEdit ? 'Update product information' : 'Create a new product in the catalog'}
+              </p>
+            </div>
+          </div>
         </div>
 
-        <div className="bg-white shadow-sm rounded-lg p-6">
-          <h1 className="text-2xl font-bold text-gray-900 mb-6">
-            {isEdit ? 'Edit Product' : 'Add New Product'}
-          </h1>
+        {/* Error Alert */}
+        {error && (
+          <Card className="mb-6 border-2 border-red-200 bg-gradient-to-r from-red-50 to-red-100">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="w-5 h-5 text-red-600 flex-shrink-0" />
+                <p className="text-sm text-red-700 font-medium">{error}</p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
-          {error && (
-            <div className="mb-4 p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Form Card */}
+        <Card className="shadow-lg border-2 border-teal-200">
+          <CardContent className="p-6">
+            <form onSubmit={handleSubmit} className="space-y-8">
+              {/* Basic Information */}
               <div>
-                <label className="block text-sm font-medium text-gray-700">SKU *</label>
-                <input
-                  type="text"
-                  name="sku"
-                  value={formData.sku}
-                  onChange={handleChange}
-                  required
-                  className={inputClass}
-                />
+                <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                  <Package className="w-5 h-5 text-teal-600" />
+                  Basic Information
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      <div className="flex items-center gap-2">
+                        <Hash className="w-4 h-4 text-gray-500" />
+                        SKU <span className="text-red-500">*</span>
+                      </div>
+                    </label>
+                    <Input
+                      type="text"
+                      name="sku"
+                      value={formData.sku}
+                      onChange={handleChange}
+                      required
+                      placeholder="e.g., SD035"
+                      className="border-2 focus:border-teal-500 font-mono"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      <div className="flex items-center gap-2">
+                        <Package className="w-4 h-4 text-gray-500" />
+                        Product Name <span className="text-red-500">*</span>
+                      </div>
+                    </label>
+                    <Input
+                      type="text"
+                      name="name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      required
+                      placeholder="e.g., Amikacin Disc"
+                      className="border-2 focus:border-teal-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-6">
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    <div className="flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-gray-500" />
+                      Description <span className="text-red-500">*</span>
+                    </div>
+                  </label>
+                  <textarea
+                    name="description"
+                    value={formData.description}
+                    onChange={handleChange}
+                    required
+                    rows={3}
+                    placeholder="Product description..."
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-teal-500 focus:ring-teal-500"
+                  />
+                </div>
               </div>
 
+              {/* Product Details */}
               <div>
-                <label className="block text-sm font-medium text-gray-700">Product Name *</label>
-                <input
-                  type="text"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  required
-                  className={inputClass}
-                />
-              </div>
-            </div>
+                <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                  <Tag className="w-5 h-5 text-indigo-600" />
+                  Product Details
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      <div className="flex items-center gap-2">
+                        <Hash className="w-4 h-4 text-gray-500" />
+                        HSN Code <span className="text-red-500">*</span>
+                      </div>
+                    </label>
+                    <Input
+                      type="text"
+                      name="hsn_code"
+                      value={formData.hsn_code}
+                      onChange={handleChange}
+                      required
+                      placeholder="e.g., 38221990"
+                      className="border-2 focus:border-teal-500 font-mono"
+                    />
+                  </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Description *</label>
-              <textarea
-                name="description"
-                value={formData.description}
-                onChange={handleChange}
-                required
-                rows={3}
-                className={inputClass}
-              />
-            </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      <div className="flex items-center gap-2">
+                        <Building2 className="w-4 h-4 text-gray-500" />
+                        Manufacturer <span className="text-red-500">*</span>
+                      </div>
+                    </label>
+                    <Input
+                      type="text"
+                      name="manufacturer"
+                      value={formData.manufacturer}
+                      onChange={handleChange}
+                      required
+                      placeholder="e.g., Himedia"
+                      className="border-2 focus:border-teal-500"
+                    />
+                  </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700">HSN Code *</label>
-                <input
-                  type="text"
-                  name="hsn_code"
-                  value={formData.hsn_code}
-                  onChange={handleChange}
-                  required
-                  className={inputClass}
-                />
-              </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      <div className="flex items-center gap-2">
+                        <Box className="w-4 h-4 text-gray-500" />
+                        Pack Size <span className="text-red-500">*</span>
+                      </div>
+                    </label>
+                    <Input
+                      type="text"
+                      name="pack_size"
+                      value={formData.pack_size}
+                      onChange={handleChange}
+                      required
+                      placeholder="e.g., 1000 Disc"
+                      className="border-2 focus:border-teal-500"
+                    />
+                  </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700">Manufacturer *</label>
-                <input
-                  type="text"
-                  name="manufacturer"
-                  value={formData.manufacturer}
-                  onChange={handleChange}
-                  required
-                  className={inputClass}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700">Pack Size *</label>
-                <input
-                  type="text"
-                  name="pack_size"
-                  value={formData.pack_size}
-                  onChange={handleChange}
-                  required
-                  className={inputClass}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700">Unit of Measure *</label>
-                <input
-                  type="text"
-                  name="unit_of_measure"
-                  value={formData.unit_of_measure}
-                  onChange={handleChange}
-                  required
-                  className={inputClass}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700">Base Price (₹) *</label>
-                <input
-                  type="number"
-                  name="base_price"
-                  value={formData.base_price}
-                  onChange={handleChange}
-                  required
-                  step="0.01"
-                  min="0"
-                  className={inputClass}
-                />
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      <div className="flex items-center gap-2">
+                        <Ruler className="w-4 h-4 text-gray-500" />
+                        Unit of Measure <span className="text-red-500">*</span>
+                      </div>
+                    </label>
+                    <Input
+                      type="text"
+                      name="unit_of_measure"
+                      value={formData.unit_of_measure}
+                      onChange={handleChange}
+                      required
+                      placeholder="e.g., pieces, grams, ml"
+                      className="border-2 focus:border-teal-500"
+                    />
+                  </div>
+                </div>
               </div>
 
+              {/* Pricing */}
               <div>
-                <label className="block text-sm font-medium text-gray-700">GST Rate (%) *</label>
-                <input
-                  type="number"
-                  name="gst_rate"
-                  value={formData.gst_rate}
-                  onChange={handleChange}
-                  required
-                  step="0.01"
-                  min="0"
-                  max="100"
-                  className={inputClass}
-                />
+                <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                  <DollarSign className="w-5 h-5 text-green-600" />
+                  Pricing & Tax
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      <div className="flex items-center gap-2">
+                        <DollarSign className="w-4 h-4 text-gray-500" />
+                        Base Price (₹) <span className="text-red-500">*</span>
+                      </div>
+                    </label>
+                    <Input
+                      type="number"
+                      name="base_price"
+                      value={formData.base_price}
+                      onChange={handleChange}
+                      required
+                      step="0.01"
+                      min="0"
+                      placeholder="0.00"
+                      className="border-2 focus:border-teal-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      <div className="flex items-center gap-2">
+                        <Percent className="w-4 h-4 text-gray-500" />
+                        GST Rate (%) <span className="text-red-500">*</span>
+                      </div>
+                    </label>
+                    <Input
+                      type="number"
+                      name="gst_rate"
+                      value={formData.gst_rate}
+                      onChange={handleChange}
+                      required
+                      step="0.01"
+                      min="0"
+                      max="100"
+                      placeholder="0.00"
+                      className="border-2 focus:border-teal-500"
+                    />
+                  </div>
+                </div>
               </div>
-            </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Category *</label>
-              <select
-                name="category_id"
-                value={formData.category_id}
-                onChange={handleChange}
-                required
-                className={inputClass}
-              >
-                <option value="">Select a category</option>
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Category & Inventory */}
               <div>
-                <label className="block text-sm font-medium text-gray-700">Stock Quantity *</label>
-                <input
-                  type="number"
-                  name="stock_quantity"
-                  value={formData.stock_quantity}
-                  onChange={handleChange}
-                  required
-                  min="0"
-                  className={inputClass}
-                />
+                <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                  <FolderTree className="w-5 h-5 text-purple-600" />
+                  Category & Inventory
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="md:col-span-3">
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      <div className="flex items-center gap-2">
+                        <FolderTree className="w-4 h-4 text-gray-500" />
+                        Category <span className="text-red-500">*</span>
+                      </div>
+                    </label>
+                    <select
+                      name="category_id"
+                      value={formData.category_id}
+                      onChange={handleChange}
+                      required
+                      className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-teal-500 focus:ring-teal-500"
+                    >
+                      <option value="">Select a category</option>
+                      {categories.map((cat) => (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      <div className="flex items-center gap-2">
+                        <TrendingUp className="w-4 h-4 text-gray-500" />
+                        Stock Quantity <span className="text-red-500">*</span>
+                      </div>
+                    </label>
+                    <Input
+                      type="number"
+                      name="stock_quantity"
+                      value={formData.stock_quantity}
+                      onChange={handleChange}
+                      required
+                      min="0"
+                      placeholder="0"
+                      className="border-2 focus:border-teal-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      <div className="flex items-center gap-2">
+                        <AlertTriangle className="w-4 h-4 text-gray-500" />
+                        Low Stock Threshold <span className="text-red-500">*</span>
+                      </div>
+                    </label>
+                    <Input
+                      type="number"
+                      name="low_stock_threshold"
+                      value={formData.low_stock_threshold}
+                      onChange={handleChange}
+                      required
+                      min="0"
+                      placeholder="10"
+                      className="border-2 focus:border-teal-500"
+                    />
+                  </div>
+
+                  <div className="flex items-center pt-8">
+                    <input
+                      type="checkbox"
+                      name="is_active"
+                      checked={formData.is_active}
+                      onChange={handleChange}
+                      className="h-5 w-5 text-teal-600 focus:ring-teal-500 border-2 border-gray-300 rounded"
+                    />
+                    <label className="ml-3 block text-sm font-semibold text-gray-900">
+                      Product is Active
+                    </label>
+                  </div>
+                </div>
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Low Stock Threshold *
-                </label>
-                <input
-                  type="number"
-                  name="low_stock_threshold"
-                  value={formData.low_stock_threshold}
-                  onChange={handleChange}
-                  required
-                  min="0"
-                  className={inputClass}
-                />
+              {/* Submit Buttons */}
+              <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t-2 border-gray-200">
+                <Button
+                  type="submit"
+                  disabled={submitting}
+                  className="flex-1 bg-gradient-to-r from-teal-600 to-indigo-600 hover:from-teal-700 hover:to-indigo-700 h-12"
+                >
+                  {submitting ? (
+                    <>
+                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-5 h-5 mr-2" />
+                      {isEdit ? 'Update Product' : 'Create Product'}
+                    </>
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => navigate('/admin/products')}
+                  variant="outline"
+                  className="sm:w-auto border-2 h-12"
+                >
+                  <X className="w-5 h-5 mr-2" />
+                  Cancel
+                </Button>
               </div>
-            </div>
-
-            <div className="flex items-center">
-              <input
-                type="checkbox"
-                name="is_active"
-                checked={formData.is_active}
-                onChange={handleChange}
-                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-              />
-              <label className="ml-2 block text-sm text-gray-900">Active</label>
-            </div>
-
-            <div className="flex justify-end space-x-4">
-              <Link
-                to="/admin/products"
-                className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
-              >
-                Cancel
-              </Link>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
-              >
-                {submitting ? 'Saving...' : isEdit ? 'Update Product' : 'Create Product'}
-              </button>
-            </div>
-          </form>
-        </div>
+            </form>
+          </CardContent>
+        </Card>
       </div>
-    </div>
+    </AdminLayout>
   );
 }
