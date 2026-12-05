@@ -35,6 +35,9 @@ export function ProductFormPage() {
   const [loading, setLoading] = useState(isEdit);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string>('');
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   const [formData, setFormData] = useState<CreateProductData>({
     sku: '',
@@ -90,6 +93,11 @@ export function ProductFormPage() {
         is_active: product.is_active,
         image_url: product.image_url || '',
       });
+
+      // Set image preview if product has an image
+      if (product.image_url) {
+        setImagePreview(product.image_url);
+      }
     } catch (error) {
       setError('Failed to load product');
     } finally {
@@ -103,6 +111,14 @@ export function ProductFormPage() {
     setSubmitting(true);
 
     try {
+      // Upload image if one is selected
+      if (imageFile) {
+        const imageUrl = await uploadImage();
+        if (imageUrl) {
+          formData.image_url = imageUrl;
+        }
+      }
+
       if (isEdit) {
         await adminService.updateProduct(parseInt(id!), formData);
       } else {
@@ -129,6 +145,74 @@ export function ProductFormPage() {
           ? (e.target as HTMLInputElement).checked
           : value,
     });
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.match(/image\/(jpeg|jpg|png|webp)/)) {
+      setError('Please select a valid image file (JPG, PNG, or WebP)');
+      return;
+    }
+
+    // Validate file size (max 2MB)
+    if (file.size > 2 * 1024 * 1024) {
+      setError('Image size must be less than 2MB');
+      return;
+    }
+
+    setImageFile(file);
+
+    // Create preview
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setImagePreview(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const removeImage = () => {
+    setImageFile(null);
+    setImagePreview('');
+    setFormData({ ...formData, image_url: '' });
+  };
+
+  const uploadImage = async (): Promise<string | null> => {
+    if (!imageFile) return null;
+
+    setUploadingImage(true);
+    try {
+      // Convert file to base64
+      const base64 = await fileToBase64(imageFile);
+
+      // Upload to backend
+      const response = await fetch('http://localhost:3000/api/upload/product-image', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          file: base64,
+          filename: imageFile.name,
+          mimeType: imageFile.type,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Upload failed');
+      }
+
+      const data = await response.json();
+      return `http://localhost:3000${data.url}`;
+    } catch (error) {
+      console.error('Image upload error:', error);
+      throw new Error('Failed to upload image');
+    } finally {
+      setUploadingImage(false);
+    }
   };
 
   if (loading) {
@@ -251,18 +335,45 @@ export function ProductFormPage() {
                       <svg className="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                       </svg>
-                      Image URL (Optional)
+                      Product Image (Optional)
                     </div>
                   </label>
-                  <Input
-                    type="url"
-                    name="image_url"
-                    value={formData.image_url || ''}
-                    onChange={handleChange}
-                    placeholder="https://example.com/product-image.jpg"
-                    className="border-2 focus:border-teal-500"
+
+                  {/* Image Preview */}
+                  {(imagePreview || formData.image_url) && (
+                    <div className="mb-4 relative inline-block">
+                      <img
+                        src={imagePreview || formData.image_url}
+                        alt="Product preview"
+                        className="w-32 h-32 object-cover rounded-lg border-2 border-gray-300"
+                      />
+                      <button
+                        type="button"
+                        onClick={removeImage}
+                        className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+
+                  {/* File Input */}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/jpg,image/webp"
+                    onChange={handleImageChange}
+                    className="block w-full text-sm text-gray-600 cursor-pointer
+                      file:mr-4 file:py-2 file:px-4
+                      file:rounded-lg file:border-0
+                      file:text-sm file:font-semibold
+                      file:bg-teal-600 file:text-white
+                      file:cursor-pointer
+                      hover:file:bg-teal-700
+                      file:transition-colors"
                   />
-                  <p className="mt-1 text-xs text-gray-500">Enter a URL to an external product image</p>
+                  <p className="mt-1 text-xs text-gray-500">
+                    JPG, PNG, or WebP • Max 2MB
+                  </p>
                 </div>
               </div>
 
@@ -484,10 +595,15 @@ export function ProductFormPage() {
               <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t-2 border-gray-200">
                 <Button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || uploadingImage}
                   className="flex-1 bg-gradient-to-r from-teal-600 to-indigo-600 hover:from-teal-700 hover:to-indigo-700 h-12"
                 >
-                  {submitting ? (
+                  {uploadingImage ? (
+                    <>
+                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                      Uploading Image...
+                    </>
+                  ) : submitting ? (
                     <>
                       <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
                       Saving...
@@ -515,4 +631,19 @@ export function ProductFormPage() {
       </div>
     </AdminLayout>
   );
+}
+
+// Helper function to convert file to base64
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => {
+      const result = reader.result as string;
+      // Remove data URL prefix (e.g., "data:image/jpeg;base64,")
+      const base64 = result.split(',')[1];
+      resolve(base64);
+    };
+    reader.onerror = error => reject(error);
+  });
 }
