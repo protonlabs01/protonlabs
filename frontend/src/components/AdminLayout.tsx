@@ -15,6 +15,7 @@ import {
   X,
   ChevronRight,
   TrendingUp,
+  FileText,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { Button } from './ui/button';
@@ -52,6 +53,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       items: [
         { name: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard },
         { name: 'Orders', path: '/admin/orders', icon: ShoppingCart },
+        { name: 'Quotations', path: '/admin/quotations', icon: FileText },
         { name: 'Credit Review', path: '/admin/credit-review', icon: CreditCard },
       ],
     },

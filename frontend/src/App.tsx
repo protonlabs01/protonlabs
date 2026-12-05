@@ -23,6 +23,7 @@ import { ProductFormPage } from './pages/admin/ProductFormPage';
 import { CategoryManagementPage } from './pages/admin/CategoryManagementPage';
 import { AdminOrdersPage } from './pages/admin/AdminOrdersPage';
 import { AdminOrderDetailPage } from './pages/admin/AdminOrderDetailPage';
+import { AdminQuotationsPage } from './pages/admin/AdminQuotationsPage';
 import { AdminCustomersPage } from './pages/admin/AdminCustomersPage';
 import { AdminCustomerDetailPage } from './pages/admin/AdminCustomerDetailPage';
 import { AdminCreditReviewPage } from './pages/admin/AdminCreditReviewPage';
@@ -147,6 +148,14 @@ function App() {
             element={
               <ProtectedRoute requireRole="admin">
                 <AdminOrderDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/quotations"
+            element={
+              <ProtectedRoute requireRole="admin">
+                <AdminQuotationsPage />
               </ProtectedRoute>
             }
           />
