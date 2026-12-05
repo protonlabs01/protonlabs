@@ -7,7 +7,7 @@ import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { FavoriteButton } from './FavoriteButton';
 import { useState } from 'react';
-import { cartService } from '../services/cart.service';
+import { useCart } from '../contexts/CartContext';
 
 interface ProductCardProps {
   product: Product;
@@ -18,6 +18,7 @@ interface ProductCardProps {
 export function ProductCard({ product, onQuickAdd, viewMode = 'grid' }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
+  const { addToCart } = useCart();
 
   const handleQuickAdd = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -27,7 +28,7 @@ export function ProductCard({ product, onQuickAdd, viewMode = 'grid' }: ProductC
 
     setIsAdding(true);
     try {
-      await cartService.addToCart(product.id, 1);
+      await addToCart(product.id, 1);
 
       // Show success toast with product info
       toast.success(
