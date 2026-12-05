@@ -24,6 +24,7 @@ import { Card, CardContent } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
+import { Select } from '../../components/ui/select';
 
 export function AdminOrderDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -314,17 +315,17 @@ export function AdminOrderDetailPage() {
                       New Status
                     </div>
                   </label>
-                  <select
+                  <Select
                     value={newStatus}
                     onChange={(e) => setNewStatus(e.target.value)}
-                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-amber-500 focus:ring-amber-500"
+                    icon={<TrendingUp className="w-4 h-4" />}
                   >
                     <option value="pending">Pending</option>
                     <option value="confirmed">Confirmed</option>
                     <option value="processing">Processing</option>
                     <option value="shipped">Shipped</option>
                     <option value="delivered">Delivered</option>
-                  </select>
+                  </Select>
                 </div>
 
                 {newStatus === 'shipped' && (

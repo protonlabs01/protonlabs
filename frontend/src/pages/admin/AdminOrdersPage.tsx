@@ -15,6 +15,7 @@ import { AdminLayout } from '../../components/AdminLayout';
 import { Card, CardContent } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
+import { Select } from '../../components/ui/select';
 
 export function AdminOrdersPage() {
   const navigate = useNavigate();
@@ -123,13 +124,13 @@ export function AdminOrdersPage() {
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
                   Order Status
                 </label>
-                <select
+                <Select
                   value={statusFilter}
                   onChange={(e) => {
                     setStatusFilter(e.target.value);
                     setPage(1);
                   }}
-                  className="block w-full rounded-lg border-2 border-gray-300 focus:border-teal-500 focus:ring-teal-500 px-3 py-2"
+                  icon={<Filter className="w-4 h-4" />}
                 >
                   <option value="">All Statuses</option>
                   <option value="pending">Pending</option>
@@ -138,26 +139,26 @@ export function AdminOrdersPage() {
                   <option value="shipped">Shipped</option>
                   <option value="delivered">Delivered</option>
                   <option value="cancelled">Cancelled</option>
-                </select>
+                </Select>
               </div>
 
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
                   Payment Status
                 </label>
-                <select
+                <Select
                   value={paymentFilter}
                   onChange={(e) => {
                     setPaymentFilter(e.target.value);
                     setPage(1);
                   }}
-                  className="block w-full rounded-lg border-2 border-gray-300 focus:border-teal-500 focus:ring-teal-500 px-3 py-2"
+                  icon={<Filter className="w-4 h-4" />}
                 >
                   <option value="">All Payment Status</option>
                   <option value="pending">Pending</option>
                   <option value="paid">Paid</option>
                   <option value="failed">Failed</option>
-                </select>
+                </Select>
               </div>
 
               <div className="flex items-end gap-2">

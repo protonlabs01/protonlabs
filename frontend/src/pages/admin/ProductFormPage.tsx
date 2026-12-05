@@ -24,6 +24,7 @@ import { AdminLayout } from '../../components/AdminLayout';
 import { Card, CardContent } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
+import { Select } from '../../components/ui/select';
 
 export function ProductFormPage() {
   const { id } = useParams<{ id: string }>();
@@ -388,12 +389,12 @@ export function ProductFormPage() {
                         Category <span className="text-red-500">*</span>
                       </div>
                     </label>
-                    <select
+                    <Select
                       name="category_id"
                       value={formData.category_id}
                       onChange={handleChange}
                       required
-                      className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-teal-500 focus:ring-teal-500"
+                      icon={<FolderTree className="w-4 h-4" />}
                     >
                       <option value="">Select a category</option>
                       {categories.map((cat) => (
@@ -401,7 +402,7 @@ export function ProductFormPage() {
                           {cat.name}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
 
                   <div>
