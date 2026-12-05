@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ShoppingBag, Package, Heart, User } from 'lucide-react';
 import { Button } from './ui/button';
 import { CartIcon } from './CartIcon';
 import { SearchBar } from './SearchBar';
@@ -25,12 +26,42 @@ export function Header() {
           </div>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-3 md:gap-4">
-            {user?.role === 'customer' && <CartIcon />}
-            <Button variant="ghost" asChild size="sm">
-              <Link to="/dashboard">Dashboard</Link>
-            </Button>
-            {!user ? (
+          <div className="hidden lg:flex items-center gap-2">
+            {user?.role === 'customer' ? (
+              <>
+                {/* Navigation Links */}
+                <Button variant="ghost" asChild size="sm" className="text-gray-700 hover:text-teal-600">
+                  <Link to="/products" className="flex items-center gap-1.5">
+                    <ShoppingBag className="w-4 h-4" />
+                    <span>Products</span>
+                  </Link>
+                </Button>
+                <Button variant="ghost" asChild size="sm" className="text-gray-700 hover:text-teal-600">
+                  <Link to="/orders" className="flex items-center gap-1.5">
+                    <Package className="w-4 h-4" />
+                    <span>Orders</span>
+                  </Link>
+                </Button>
+                <Button variant="ghost" asChild size="sm" className="text-gray-700 hover:text-teal-600">
+                  <Link to="/favorites" className="flex items-center gap-1.5">
+                    <Heart className="w-4 h-4" />
+                    <span>Favorites</span>
+                  </Link>
+                </Button>
+
+                {/* Divider */}
+                <div className="h-6 w-px bg-gray-300 mx-1"></div>
+
+                {/* Cart & User Actions */}
+                <CartIcon />
+                <Button variant="ghost" asChild size="sm" className="text-gray-700 hover:text-indigo-600">
+                  <Link to="/dashboard" className="flex items-center gap-1.5">
+                    <User className="w-4 h-4" />
+                    <span>Account</span>
+                  </Link>
+                </Button>
+              </>
+            ) : (
               <>
                 <Button variant="ghost" asChild size="sm">
                   <Link to="/login">Login</Link>
@@ -39,7 +70,7 @@ export function Header() {
                   <Link to="/register">Get Started</Link>
                 </Button>
               </>
-            ) : null}
+            )}
           </div>
 
           {/* Mobile Cart Icon */}

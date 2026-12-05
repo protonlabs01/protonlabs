@@ -10,7 +10,7 @@ export function CartIcon() {
   return (
     <button
       onClick={() => navigate('/cart')}
-      className="relative p-2 text-gray-700 hover:text-blue-600 transition-colors"
+      className="relative p-2 text-gray-700 hover:text-orange-600 transition-colors cursor-pointer"
       aria-label="Shopping cart"
     >
       <svg
@@ -28,7 +28,7 @@ export function CartIcon() {
         />
       </svg>
       {itemCount > 0 && (
-        <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+        <span className="absolute -top-1 -right-1 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md">
           {itemCount > 99 ? '99+' : itemCount}
         </span>
       )}
