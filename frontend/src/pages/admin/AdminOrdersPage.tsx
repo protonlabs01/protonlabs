@@ -161,26 +161,31 @@ export function AdminOrdersPage() {
                 </Select>
               </div>
 
-              <div className="flex items-end gap-2">
-                <Button
-                  onClick={handleExport}
-                  className="flex-1 bg-gradient-to-r from-green-600 to-green-500 hover:from-green-700 hover:to-green-600"
-                >
-                  <Download className="w-4 h-4 mr-2" />
-                  Export CSV
-                </Button>
-                <Button
-                  onClick={() => {
-                    setStatusFilter('');
-                    setPaymentFilter('');
-                    setPage(1);
-                  }}
-                  variant="outline"
-                  className="border-2 border-gray-300 hover:bg-gray-50"
-                >
-                  <X className="w-4 h-4 mr-2" />
-                  Clear
-                </Button>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2 invisible">
+                  Actions
+                </label>
+                <div className="flex gap-2">
+                  <Button
+                    onClick={handleExport}
+                    className="flex-1 h-[42px] bg-gradient-to-r from-green-600 to-green-500 hover:from-green-700 hover:to-green-600"
+                  >
+                    <Download className="w-4 h-4 mr-2" />
+                    Export CSV
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      setStatusFilter('');
+                      setPaymentFilter('');
+                      setPage(1);
+                    }}
+                    variant="outline"
+                    className="h-[42px] border-2 border-gray-300 hover:bg-gray-50"
+                  >
+                    <X className="w-4 h-4 mr-2" />
+                    Clear
+                  </Button>
+                </div>
               </div>
             </div>
           </CardContent>
