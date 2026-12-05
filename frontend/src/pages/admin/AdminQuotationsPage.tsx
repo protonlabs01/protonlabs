@@ -14,7 +14,7 @@ interface Quote {
   quote_number: string;
   customer_id: number;
   customer_name: string;
-  total_amount: number;
+  total: number;
   status: 'pending' | 'sent' | 'accepted' | 'rejected' | 'expired';
   valid_until: string;
   created_at: string;
@@ -219,7 +219,7 @@ export function AdminQuotationsPage() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm font-bold text-gray-900">
-                          ₹{Number(quote.total_amount).toFixed(2)}
+                          ₹{Number(quote.total).toFixed(2)}
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
