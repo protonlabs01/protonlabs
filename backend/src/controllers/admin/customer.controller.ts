@@ -30,6 +30,19 @@ export async function listCustomers(req: Request, res: Response) {
           'customers.created_at',
           'users.is_active',
         ])
+        .groupBy([
+          'customers.id',
+          'customers.organization_name',
+          'customers.contact_person_name',
+          'customers.email',
+          'customers.phone',
+          'customers.gstin',
+          'customers.has_credit',
+          'customers.credit_limit',
+          'customers.payment_terms',
+          'customers.created_at',
+          'users.is_active',
+        ])
         .orderBy('customers.created_at', 'desc')
         .limit(limit)
         .offset(offset)
@@ -115,6 +128,21 @@ export async function getCustomerDetails(req: Request, res: Response) {
         'users.is_active',
       ])
       .where('customers.id', '=', customerId)
+      .groupBy([
+        'customers.id',
+        'customers.organization_name',
+        'customers.contact_person_name',
+        'customers.email',
+        'customers.phone',
+        'customers.gstin',
+        'customers.billing_address',
+        'customers.has_credit',
+        'customers.credit_limit',
+        'customers.payment_terms',
+        'customers.created_at',
+        'users.email',
+        'users.is_active',
+      ])
       .executeTakeFirst();
 
     if (!customer) {
