@@ -258,13 +258,20 @@ export async function acceptQuote(req: Request, res: Response) {
 
       // Create order items from quote items (locked prices)
       for (const item of quoteItems) {
+        // Get product SKU
+        const product = await trx
+          .selectFrom('products')
+          .select(['sku'])
+          .where('id', '=', item.product_id)
+          .executeTakeFirst();
+
         await trx
           .insertInto('order_items')
           .values({
             order_id: order!.id,
             product_id: item.product_id,
             product_name: item.product_name,
-            sku: item.sku,
+            sku: product?.sku || '',
             hsn_code: item.hsn_code,
             pack_size: item.pack_size,
             quantity: item.quantity,

@@ -92,7 +92,7 @@ export async function createQuote(req: Request, res: Response) {
     // Validate products and calculate totals
     let subtotal = 0;
     let totalGst = 0;
-    const validatedItems = [];
+    const validatedItems: any[] = [];
 
     for (const item of items) {
       const product = await db
@@ -161,7 +161,6 @@ export async function createQuote(req: Request, res: Response) {
             quote_id: newQuote!.id,
             product_id: item.product_id,
             product_name: item.product_name,
-            sku: item.sku,
             hsn_code: item.hsn_code,
             pack_size: item.pack_size,
             quantity: item.quantity,
@@ -213,7 +212,20 @@ export async function listQuotes(req: Request, res: Response) {
     let query = db
       .selectFrom('quotes')
       .innerJoin('customers', 'quotes.customer_id', 'customers.id')
+      .leftJoin('quote_items', 'quote_items.quote_id', 'quotes.id')
       .select([
+        'quotes.id',
+        'quotes.quote_number',
+        'quotes.customer_id',
+        'quotes.total',
+        'quotes.status',
+        'quotes.issued_date',
+        'quotes.expires_at',
+        'quotes.created_at',
+        'customers.organization_name as customer_name',
+        db.fn.count<number>('quote_items.id').as('items_count'),
+      ])
+      .groupBy([
         'quotes.id',
         'quotes.quote_number',
         'quotes.customer_id',
@@ -236,7 +248,14 @@ export async function listQuotes(req: Request, res: Response) {
 
     const quotes = await query.execute();
 
-    return res.json({ quotes });
+    // Format the response to match frontend expectations
+    const formattedQuotes = quotes.map((quote) => ({
+      ...quote,
+      items_count: Number(quote.items_count || 0),
+      valid_until: quote.expires_at,
+    }));
+
+    return res.json({ quotes: formattedQuotes });
   } catch (error: any) {
     console.error('List quotes error:', error);
     return res.status(500).json({
