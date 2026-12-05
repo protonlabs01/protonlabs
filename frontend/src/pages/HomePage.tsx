@@ -110,15 +110,18 @@ export function HomePage() {
         <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-8">
             {/* Logo */}
-            <Link to="/" className="flex items-center gap-2 group">
-              <img
-                src="/protonlabs-logo.jpg"
-                alt="ProtonLabs"
-                className="h-10 w-10 rounded-lg object-cover ring-2 ring-teal-500/30 group-hover:ring-teal-500/50 group-hover:scale-110 transition-all"
-              />
+            <Link to="/" className="flex items-center gap-2.5 group">
+              <div className="relative">
+                <img
+                  src="/protonlabs-logo.jpg"
+                  alt="ProtonLabs"
+                  className="h-11 w-11 rounded-xl object-cover shadow-md group-hover:shadow-lg group-hover:scale-105 transition-all"
+                />
+                <div className="absolute inset-0 rounded-xl ring-2 ring-teal-500/40 group-hover:ring-teal-500/70 transition-all"></div>
+              </div>
               <div>
-                <div className="text-xl font-bold bg-gradient-to-r from-teal-600 via-indigo-600 to-amber-500 bg-clip-text text-transparent">
-                  ProtonLabs
+                <div className="text-xl font-bold text-gray-900">
+                  Proton<span className="text-teal-600">Labs</span>
                 </div>
                 <div className="text-xs text-gray-500 -mt-1">Laboratory Supplies</div>
               </div>
@@ -881,15 +884,21 @@ export function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 md:gap-12 mb-8 md:mb-12">
             <div className="sm:col-span-2 md:col-span-1">
-              <div className="flex items-center gap-2 mb-3 md:mb-4">
-                <img
-                  src="/protonlabs-logo.jpg"
-                  alt="ProtonLabs"
-                  className="h-12 w-12 rounded-lg object-cover ring-2 ring-teal-500/30"
-                />
-                <h3 className="text-white text-xl md:text-2xl font-bold bg-gradient-to-r from-teal-400 to-indigo-400 bg-clip-text text-transparent">
-                  ProtonLabs
-                </h3>
+              <div className="flex items-center gap-3 mb-3 md:mb-4">
+                <div className="relative">
+                  <img
+                    src="/protonlabs-logo.jpg"
+                    alt="ProtonLabs"
+                    className="h-14 w-14 rounded-xl object-cover shadow-lg"
+                  />
+                  <div className="absolute inset-0 rounded-xl ring-2 ring-teal-500/40"></div>
+                </div>
+                <div>
+                  <h3 className="text-white text-xl md:text-2xl font-bold">
+                    Proton<span className="text-teal-400">Labs</span>
+                  </h3>
+                  <p className="text-xs text-gray-500">Laboratory Supplies</p>
+                </div>
               </div>
               <p className="text-gray-400 mb-4 text-sm md:text-base">
                 Your trusted partner for laboratory supplies and chemicals across India.

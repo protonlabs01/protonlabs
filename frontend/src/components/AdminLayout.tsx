@@ -91,18 +91,21 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       <div className="flex items-center justify-between p-6 border-b border-gray-700">
         <Link
           to="/admin/dashboard"
-          className="flex items-center gap-3"
+          className="flex items-center gap-3 group"
         >
-          <img
-            src="/protonlabs-logo.jpg"
-            alt="ProtonLabs"
-            className="h-10 w-10 rounded-lg object-cover ring-2 ring-teal-400/50"
-          />
+          <div className="relative">
+            <img
+              src="/protonlabs-logo.jpg"
+              alt="ProtonLabs"
+              className="h-12 w-12 rounded-xl object-cover shadow-lg group-hover:shadow-teal-500/50 transition-all"
+            />
+            <div className="absolute inset-0 rounded-xl ring-2 ring-teal-500/30 group-hover:ring-teal-400/60 transition-all"></div>
+          </div>
           <div>
-            <div className="text-lg font-bold bg-gradient-to-r from-teal-400 via-indigo-400 to-amber-400 bg-clip-text text-transparent">
+            <div className="text-lg font-bold text-white">
               ProtonLabs
             </div>
-            <div className="text-xs text-gray-400">Admin Panel</div>
+            <div className="text-xs text-teal-400">Admin Panel</div>
           </div>
         </Link>
         <button

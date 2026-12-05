@@ -15,15 +15,18 @@ export function Header() {
           {/* Logo */}
           <Link
             to="/"
-            className="flex items-center gap-2 cursor-pointer"
+            className="flex items-center gap-2.5 cursor-pointer group"
           >
-            <img
-              src="/protonlabs-logo.jpg"
-              alt="ProtonLabs"
-              className="h-10 w-10 rounded-lg object-cover ring-2 ring-teal-500/30 hover:ring-teal-500/50 transition-all"
-            />
-            <span className="hidden sm:block text-xl md:text-2xl font-bold bg-gradient-to-r from-teal-600 via-indigo-600 to-amber-500 bg-clip-text text-transparent whitespace-nowrap">
-              ProtonLabs
+            <div className="relative">
+              <img
+                src="/protonlabs-logo.jpg"
+                alt="ProtonLabs"
+                className="h-11 w-11 rounded-xl object-cover shadow-md group-hover:shadow-lg transition-all"
+              />
+              <div className="absolute inset-0 rounded-xl ring-2 ring-teal-500/40 group-hover:ring-teal-500/70 transition-all"></div>
+            </div>
+            <span className="hidden sm:block text-xl md:text-2xl font-bold text-gray-900 whitespace-nowrap">
+              Proton<span className="text-teal-600">Labs</span>
             </span>
           </Link>
 
