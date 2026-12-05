@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
+import { toast } from 'sonner';
 import {
   Building2,
   User,
@@ -56,7 +57,7 @@ export function AdminCustomerDetailPage() {
       }
     } catch (error) {
       console.error('Failed to load customer:', error);
-      alert('Failed to load customer details. Check console for details.');
+      toast.error('Failed to load customer details');
     } finally {
       setLoading(false);
     }
@@ -68,18 +69,28 @@ export function AdminCustomerDetailPage() {
 
     const limit = parseFloat(creditLimit);
     if (isNaN(limit) || limit < 0) {
-      alert('Please enter a valid credit limit');
+      toast.error('Please enter a valid credit limit');
       return;
     }
 
     setUpdating(true);
     try {
       await adminService.setCustomerCredit(customer.id, limit, paymentTerms);
-      alert('Credit approved successfully');
+      toast.success(
+        <div className="flex items-center gap-2">
+          <CheckCircle className="w-5 h-5 text-green-600" />
+          <div>
+            <p className="font-semibold">Credit Updated Successfully!</p>
+            <p className="text-sm text-gray-600">
+              Credit limit set to ₹{limit.toFixed(2)}
+            </p>
+          </div>
+        </div>
+      );
       setShowCreditForm(false);
       loadCustomer();
     } catch (error: any) {
-      alert(error.response?.data?.error?.message || 'Failed to set credit');
+      toast.error(error.response?.data?.error?.message || 'Failed to set credit');
     } finally {
       setUpdating(false);
     }
