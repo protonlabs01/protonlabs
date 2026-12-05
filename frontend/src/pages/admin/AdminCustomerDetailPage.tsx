@@ -46,8 +46,9 @@ export function AdminCustomerDetailPage() {
     setLoading(true);
     try {
       const data = await adminService.getCustomerDetails(parseInt(id));
+      console.log('Customer data received:', data);
       setCustomer(data.customer);
-      setOrders(data.orders);
+      setOrders(data.orders || []);
       if (data.customer.has_credit) {
         setCreditLimit(String(data.customer.credit_limit || 0));
         const terms = data.customer.payment_terms as 'net_15' | 'net_30' | 'net_45' | 'net_60';
@@ -55,6 +56,7 @@ export function AdminCustomerDetailPage() {
       }
     } catch (error) {
       console.error('Failed to load customer:', error);
+      alert('Failed to load customer details. Check console for details.');
     } finally {
       setLoading(false);
     }
@@ -87,7 +89,8 @@ export function AdminCustomerDetailPage() {
     return `₹${Number(amount).toFixed(2)}`;
   };
 
-  const formatPaymentTerms = (terms: string) => {
+  const formatPaymentTerms = (terms: string | null) => {
+    if (!terms) return 'N/A';
     return terms.replace('net_', 'Net ') + ' days';
   };
 
