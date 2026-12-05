@@ -187,6 +187,167 @@ export async function createQuote(req: Request, res: Response) {
 }
 
 /**
+ * PUT /api/admin/quotes/:id
+ * Update an existing quote (only if status is pending)
+ */
+export async function updateQuote(req: Request, res: Response) {
+  try {
+    const userId = req.session?.userId;
+    if (!userId) {
+      return res.status(401).json({ error: { code: 'UNAUTHORIZED', message: 'Not authenticated' } });
+    }
+
+    const user = await db
+      .selectFrom('users')
+      .select(['role'])
+      .where('id', '=', userId)
+      .executeTakeFirst();
+
+    if (!user || user.role !== 'admin') {
+      return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'Admin access required' } });
+    }
+
+    const quoteId = parseInt(req.params.id);
+    const validation = createQuoteSchema.safeParse(req.body);
+    if (!validation.success) {
+      return res.status(400).json({
+        error: { code: 'VALIDATION_ERROR', message: 'Invalid input', details: validation.error.errors },
+      });
+    }
+
+    const { customer_id, items, validity_days, notes } = validation.data;
+
+    // Check if quote exists and is still pending
+    const existingQuote = await db
+      .selectFrom('quotes')
+      .select(['id', 'status'])
+      .where('id', '=', quoteId)
+      .executeTakeFirst();
+
+    if (!existingQuote) {
+      return res.status(404).json({
+        error: { code: 'NOT_FOUND', message: 'Quote not found' },
+      });
+    }
+
+    if (existingQuote.status !== 'pending') {
+      return res.status(400).json({
+        error: { code: 'INVALID_STATUS', message: 'Only pending quotes can be edited' },
+      });
+    }
+
+    // Get customer details for GST calculation
+    const customer = await db
+      .selectFrom('customers')
+      .where('id', '=', customer_id)
+      .select(['billing_address'])
+      .executeTakeFirst();
+
+    if (!customer) {
+      return res.status(404).json({
+        error: { code: 'NOT_FOUND', message: 'Customer not found' },
+      });
+    }
+
+    // Validate products and calculate totals
+    let subtotal = 0;
+    let totalGst = 0;
+    const validatedItems: any[] = [];
+
+    for (const item of items) {
+      const product = await db
+        .selectFrom('products')
+        .where('id', '=', item.product_id)
+        .select(['id', 'name', 'hsn_code', 'pack_size', 'gst_rate'])
+        .executeTakeFirst();
+
+      if (!product) {
+        return res.status(400).json({
+          error: { code: 'INVALID_PRODUCT', message: `Product ${item.product_id} not found` },
+        });
+      }
+
+      const itemSubtotal = item.quantity * item.unit_price;
+      const itemGst = (itemSubtotal * Number(product.gst_rate)) / 100;
+
+      subtotal += itemSubtotal;
+      totalGst += itemGst;
+
+      validatedItems.push({
+        ...item,
+        product_name: product.name,
+        hsn_code: product.hsn_code,
+        pack_size: product.pack_size,
+        gst_rate: Number(product.gst_rate),
+      });
+    }
+
+    const total = subtotal + totalGst;
+
+    // Calculate expiry date
+    const issuedDate = new Date();
+    const expiresAt = new Date(issuedDate);
+    expiresAt.setDate(expiresAt.getDate() + validity_days);
+
+    // Update quote in transaction
+    const quote = await db.transaction().execute(async (trx) => {
+      // Update quote
+      const updatedQuote = await trx
+        .updateTable('quotes')
+        .set({
+          customer_id,
+          subtotal: sql`${subtotal}`,
+          gst_amount: sql`${totalGst}`,
+          total: sql`${total}`,
+          validity_days,
+          issued_date: issuedDate.toISOString().split('T')[0],
+          expires_at: expiresAt.toISOString().split('T')[0],
+          notes: notes || null,
+        })
+        .where('id', '=', quoteId)
+        .returningAll()
+        .executeTakeFirst();
+
+      // Delete existing items
+      await trx
+        .deleteFrom('quote_items')
+        .where('quote_id', '=', quoteId)
+        .execute();
+
+      // Insert new items
+      for (const item of validatedItems) {
+        await trx
+          .insertInto('quote_items')
+          .values({
+            quote_id: quoteId,
+            product_id: item.product_id,
+            product_name: item.product_name,
+            hsn_code: item.hsn_code,
+            pack_size: item.pack_size,
+            quantity: item.quantity,
+            unit_price: sql`${item.unit_price}`,
+            gst_rate: sql`${item.gst_rate}`,
+            line_total: sql`${item.quantity * item.unit_price * (1 + item.gst_rate / 100)}`,
+          })
+          .execute();
+      }
+
+      return updatedQuote;
+    });
+
+    return res.json({
+      quote,
+      message: 'Quote updated successfully',
+    });
+  } catch (error: any) {
+    console.error('Update quote error:', error);
+    return res.status(500).json({
+      error: { code: 'INTERNAL_ERROR', message: 'Failed to update quote' },
+    });
+  }
+}
+
+/**
  * GET /api/admin/quotes
  * List all quotes with filters
  */

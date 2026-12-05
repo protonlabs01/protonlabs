@@ -25,6 +25,7 @@ import { AdminOrdersPage } from './pages/admin/AdminOrdersPage';
 import { AdminOrderDetailPage } from './pages/admin/AdminOrderDetailPage';
 import { AdminQuotationsPage } from './pages/admin/AdminQuotationsPage';
 import { CreateQuotationPage } from './pages/admin/CreateQuotationPage';
+import { EditQuotationPage } from './pages/admin/EditQuotationPage';
 import { AdminQuotationDetailPage } from './pages/admin/AdminQuotationDetailPage';
 import { AdminCustomersPage } from './pages/admin/AdminCustomersPage';
 import { AdminCustomerDetailPage } from './pages/admin/AdminCustomerDetailPage';
@@ -166,6 +167,14 @@ function App() {
             element={
               <ProtectedRoute requireRole="admin">
                 <CreateQuotationPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/quotations/:id/edit"
+            element={
+              <ProtectedRoute requireRole="admin">
+                <EditQuotationPage />
               </ProtectedRoute>
             }
           />

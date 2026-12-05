@@ -13,6 +13,7 @@ import {
   Mail,
   CheckCircle,
   XCircle,
+  Edit,
 } from 'lucide-react';
 import api from '../../services/auth.service';
 import { toast } from 'sonner';
@@ -203,6 +204,16 @@ export function AdminQuotationDetailPage() {
               </div>
             </div>
             <div className="flex gap-2">
+              {quote.status === 'pending' && (
+                <Button
+                  onClick={() => navigate(`/admin/quotations/${id}/edit`)}
+                  variant="outline"
+                  className="border-2"
+                >
+                  <Edit className="w-4 h-4 mr-2" />
+                  Edit
+                </Button>
+              )}
               <Button
                 onClick={handleDownloadPDF}
                 variant="outline"
@@ -379,6 +390,16 @@ export function AdminQuotationDetailPage() {
               <CardContent className="p-6">
                 <h2 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h2>
                 <div className="space-y-2">
+                  {quote.status === 'pending' && (
+                    <Button
+                      onClick={() => navigate(`/admin/quotations/${id}/edit`)}
+                      variant="outline"
+                      className="w-full border-2"
+                    >
+                      <Edit className="w-4 h-4 mr-2" />
+                      Edit Quotation
+                    </Button>
+                  )}
                   <Button
                     onClick={handleDownloadPDF}
                     variant="outline"
