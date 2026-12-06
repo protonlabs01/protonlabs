@@ -545,7 +545,7 @@ export function RecordPaymentPage() {
                       </label>
                       <Select
                         value={formData.payment_method}
-                        onValueChange={(value) => setFormData({ ...formData, payment_method: value })}
+                        onChange={(e) => setFormData({ ...formData, payment_method: e.target.value })}
                       >
                         <option value="bank_transfer">Bank Transfer</option>
                         <option value="check">Check</option>

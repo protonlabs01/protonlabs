@@ -8,7 +8,6 @@ import {
   AlertTriangle,
   FileText,
   TrendingUp,
-  Download,
   Filter,
   X,
   Eye
@@ -299,7 +298,7 @@ export function AdminPaymentsPage() {
                   </label>
                   <Select
                     value={statusFilter}
-                    onValueChange={setStatusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
                     className="h-[42px] text-sm"
                   >
                     <option value="all">All Status</option>
