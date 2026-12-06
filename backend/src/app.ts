@@ -23,6 +23,7 @@ import adminQuoteRoutes from './routes/admin/quote.routes.js';
 import adminAnalyticsRoutes from './routes/admin/analytics.routes.js';
 import quoteRoutes from './routes/quote.routes.js';
 import contactRoutes from './routes/contact.routes.js';
+import configRoutes from './routes/config.routes.js';
 
 export const app = express();
 
@@ -88,6 +89,7 @@ app.use('/api/upload', uploadRoutes);
 app.use('/api/invoices', invoiceRoutes);
 app.use('/api/quotes', quoteRoutes);
 app.use('/api/contact', contactRoutes);
+app.use('/api/config', configRoutes);
 
 // Serve uploaded files
 app.use('/uploads', express.static('uploads'));
