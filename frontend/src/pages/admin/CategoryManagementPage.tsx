@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { toast } from '../lib/toast';
+import { toast } from '../../lib/toast';
 import { FolderTree, Plus, Edit, Trash2, X, Save, Search } from 'lucide-react';
 import { productService, Category } from '../../services/product.service';
 import { adminService } from '../../services/admin.service';
