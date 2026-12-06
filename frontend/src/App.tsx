@@ -27,6 +27,8 @@ import { AdminQuotationsPage } from './pages/admin/AdminQuotationsPage';
 import { CreateQuotationPage } from './pages/admin/CreateQuotationPage';
 import { EditQuotationPage } from './pages/admin/EditQuotationPage';
 import { AdminQuotationDetailPage } from './pages/admin/AdminQuotationDetailPage';
+import { AdminPaymentsPage } from './pages/admin/AdminPaymentsPage';
+import { RecordPaymentPage } from './pages/admin/RecordPaymentPage';
 import { AdminCustomersPage } from './pages/admin/AdminCustomersPage';
 import { AdminCustomerDetailPage } from './pages/admin/AdminCustomerDetailPage';
 import { AdminCreditReviewPage } from './pages/admin/AdminCreditReviewPage';
@@ -183,6 +185,22 @@ function App() {
             element={
               <ProtectedRoute requireRole="admin">
                 <AdminQuotationDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/payments"
+            element={
+              <ProtectedRoute requireRole="admin">
+                <AdminPaymentsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/payments/record/:invoiceId"
+            element={
+              <ProtectedRoute requireRole="admin">
+                <RecordPaymentPage />
               </ProtectedRoute>
             }
           />

@@ -16,6 +16,7 @@ import {
   ChevronRight,
   TrendingUp,
   FileText,
+  DollarSign,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { Button } from './ui/button';
@@ -54,6 +55,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         { name: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard },
         { name: 'Orders', path: '/admin/orders', icon: ShoppingCart },
         { name: 'Quotations', path: '/admin/quotations', icon: FileText },
+        { name: 'Payments', path: '/admin/payments', icon: DollarSign },
         { name: 'Credit Review', path: '/admin/credit-review', icon: CreditCard },
       ],
     },

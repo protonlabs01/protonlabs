@@ -220,6 +220,28 @@ export async function createOrder(req: Request, res: Response) {
 
     // For credit orders, handle based on over-limit status
     if (payment_type === 'credit') {
+      // Create invoice for credit orders to track outstanding balance
+      const invoiceNumber = `INV-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+      const invoiceDate = new Date().toISOString().split('T')[0];
+      const dueDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]; // 30 days from now
+
+      await db
+        .insertInto('invoices')
+        .values({
+          invoice_number: invoiceNumber,
+          order_id: order!.id,
+          customer_id: user.customer_id,
+          invoice_date: invoiceDate,
+          due_date: dueDate,
+          subtotal: totals.subtotal,
+          cgst_amount: totals.gst.cgst,
+          sgst_amount: totals.gst.sgst,
+          igst_amount: totals.gst.igst,
+          total: totals.total,
+          payment_status: 'unpaid',
+        })
+        .execute();
+
       // Only reduce stock and clear cart if NOT over-limit
       if (!isOverLimit) {
         // Reduce stock quantities

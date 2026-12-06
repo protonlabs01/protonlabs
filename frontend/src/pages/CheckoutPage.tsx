@@ -25,7 +25,7 @@ declare global {
 }
 
 export function CheckoutPage() {
-  const { cart } = useCart();
+  const { cart, refreshCart } = useCart();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [creditInfo, setCreditInfo] = useState<CreditInfo | null>(null);
@@ -144,12 +144,16 @@ export function CheckoutPage() {
 
       // For credit orders, navigate directly to confirmation
       if (paymentMethod === 'credit') {
+        // Refresh cart to clear it
+        await refreshCart();
         navigate(`/order-confirmation/${orderData.order_number}`);
         return;
       }
 
       // For bank transfer, navigate directly to confirmation
       if (paymentMethod === 'bank_transfer') {
+        // Refresh cart to clear it
+        await refreshCart();
         navigate(`/order-confirmation/${orderData.order_number}`);
         return;
       }
@@ -171,6 +175,9 @@ export function CheckoutPage() {
               razorpay_signature: response.razorpay_signature,
               order_id: orderData.order_id,
             });
+
+            // Refresh cart to clear it
+            await refreshCart();
 
             // Navigate to success page
             navigate(`/order-confirmation/${orderData.order_number}`);

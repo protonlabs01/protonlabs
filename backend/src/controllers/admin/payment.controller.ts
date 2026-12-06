@@ -369,3 +369,138 @@ export async function getCustomerOutstanding(req: Request, res: Response) {
     });
   }
 }
+
+/**
+ * GET /api/admin/payments/invoices
+ * List all invoices with payment status
+ */
+export async function listInvoices(req: Request, res: Response) {
+  try {
+    const paymentStatus = req.query.payment_status as string | undefined;
+
+    // First get invoices with order and customer info
+    let baseQuery = db
+      .selectFrom('invoices')
+      .innerJoin('orders', 'invoices.order_id', 'orders.id')
+      .innerJoin('customers', 'invoices.customer_id', 'customers.id')
+      .select([
+        'invoices.id',
+        'invoices.invoice_number',
+        'invoices.invoice_date',
+        'invoices.due_date',
+        'invoices.total',
+        'invoices.payment_status',
+        'invoices.paid_at',
+        'invoices.created_at',
+        'orders.order_number',
+        'customers.organization_name as customer_name',
+        'customers.id as customer_id',
+      ]);
+
+    if (paymentStatus && (paymentStatus === 'paid' || paymentStatus === 'unpaid')) {
+      baseQuery = baseQuery.where('invoices.payment_status', '=', paymentStatus);
+    }
+
+    const invoices = await baseQuery.orderBy('invoices.created_at', 'desc').execute();
+
+    // Get payment totals separately for each invoice
+    const invoicesWithPayments = await Promise.all(
+      invoices.map(async (invoice) => {
+        const paymentsResult = await db
+          .selectFrom('payments')
+          .select(db.fn.sum<number>('amount').as('amount_paid'))
+          .where('invoice_id', '=', invoice.id)
+          .executeTakeFirst();
+
+        return {
+          ...invoice,
+          amount_paid: Number(paymentsResult?.amount_paid || 0),
+        };
+      })
+    );
+
+    return res.json({
+      invoices: invoicesWithPayments.map((inv) => ({
+        ...inv,
+        total: Number(inv.total),
+      })),
+    });
+  } catch (error: any) {
+    console.error('List invoices error:', error);
+    return res.status(500).json({
+      error: { code: 'INTERNAL_ERROR', message: 'Failed to list invoices' },
+    });
+  }
+}
+
+/**
+ * GET /api/admin/payments/invoices/:invoiceId
+ * Get single invoice details
+ */
+export async function getInvoiceDetails(req: Request, res: Response) {
+  try {
+    const invoiceId = parseInt(req.params.invoiceId);
+
+    const invoice = await db
+      .selectFrom('invoices')
+      .innerJoin('orders', 'invoices.order_id', 'orders.id')
+      .innerJoin('customers', 'invoices.customer_id', 'customers.id')
+      .leftJoin('payments', 'payments.invoice_id', 'invoices.id')
+      .where('invoices.id', '=', invoiceId)
+      .select([
+        'invoices.id',
+        'invoices.invoice_number',
+        'invoices.invoice_date',
+        'invoices.due_date',
+        'invoices.subtotal',
+        'invoices.cgst_amount',
+        'invoices.sgst_amount',
+        'invoices.igst_amount',
+        'invoices.total',
+        'invoices.payment_status',
+        'invoices.paid_at',
+        'orders.order_number',
+        'customers.organization_name as customer_name',
+        'customers.id as customer_id',
+        db.fn.sum<number>('payments.amount').as('amount_paid'),
+      ])
+      .groupBy([
+        'invoices.id',
+        'invoices.invoice_number',
+        'invoices.invoice_date',
+        'invoices.due_date',
+        'invoices.subtotal',
+        'invoices.cgst_amount',
+        'invoices.sgst_amount',
+        'invoices.igst_amount',
+        'invoices.total',
+        'invoices.payment_status',
+        'invoices.paid_at',
+        'orders.order_number',
+        'customers.organization_name',
+        'customers.id',
+      ])
+      .executeTakeFirst();
+
+    if (!invoice) {
+      return res.status(404).json({
+        error: { code: 'NOT_FOUND', message: 'Invoice not found' },
+      });
+    }
+
+    return res.json({
+      ...invoice,
+      subtotal: Number(invoice.subtotal),
+      cgst_amount: Number(invoice.cgst_amount || 0),
+      sgst_amount: Number(invoice.sgst_amount || 0),
+      igst_amount: Number(invoice.igst_amount || 0),
+      total: Number(invoice.total),
+      amount_paid: Number(invoice.amount_paid || 0),
+    });
+  } catch (error: any) {
+    console.error('Get invoice details error:', error);
+    return res.status(500).json({
+      error: { code: 'INTERNAL_ERROR', message: 'Failed to get invoice details' },
+    });
+  }
+}
