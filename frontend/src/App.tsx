@@ -45,7 +45,7 @@ function App() {
       <ErrorBoundary>
         <AuthProvider>
           <CartProvider>
-            <Toaster position="bottom-center" richColors closeButton />
+            <Toaster position="bottom-left" richColors closeButton />
             <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/products" element={<ProductsPage />} />
