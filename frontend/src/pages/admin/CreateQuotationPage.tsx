@@ -137,12 +137,12 @@ export function CreateQuotationPage() {
     e.preventDefault();
 
     if (!customerId) {
-      toast.error('Please select a customer');
+      toast.warning('Please select a customer');
       return;
     }
 
     if (items.length === 0) {
-      toast.error('Please add at least one product');
+      toast.warning('Please add at least one product');
       return;
     }
 

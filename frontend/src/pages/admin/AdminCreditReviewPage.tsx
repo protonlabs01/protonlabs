@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { toast } from '../../lib/toast';
 import { useNavigate } from 'react-router-dom';
 import {
   CreditCard,
@@ -63,10 +64,10 @@ export function AdminCreditReviewPage() {
     setProcessing(orderId);
     try {
       await adminService.approveCreditOrder(orderId, true);
-      alert('Order approved successfully');
+      toast.success('Order approved successfully');
       loadOrders();
     } catch (error: any) {
-      alert(error.response?.data?.error?.message || 'Failed to approve order');
+      toast.error(error.response?.data?.error?.message || 'Failed to approve order');
     } finally {
       setProcessing(null);
     }
@@ -83,12 +84,12 @@ export function AdminCreditReviewPage() {
     setProcessing(selectedOrderId);
     try {
       await adminService.approveCreditOrder(selectedOrderId, false, rejectionReason);
-      alert('Order rejected successfully');
+      toast.success('Order rejected successfully');
       setShowRejectModal(false);
       setRejectionReason('');
       loadOrders();
     } catch (error: any) {
-      alert(error.response?.data?.error?.message || 'Failed to reject order');
+      toast.error(error.response?.data?.error?.message || 'Failed to reject order');
     } finally {
       setProcessing(null);
     }

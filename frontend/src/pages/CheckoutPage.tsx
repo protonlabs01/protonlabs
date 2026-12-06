@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { toast } from '../lib/toast';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ShoppingCart,
@@ -95,7 +96,7 @@ export function CheckoutPage() {
       // For bank transfer, upload payment proof first
       if (paymentMethod === 'bank_transfer') {
         if (!paymentProofFile) {
-          alert('Please upload payment proof');
+          toast.warning('Please upload payment proof');
           setLoading(false);
           return;
         }
@@ -127,7 +128,7 @@ export function CheckoutPage() {
           bankTransferProofUrl = `http://localhost:3000${uploadData.url}`;
         } catch (error) {
           console.error('Upload error:', error);
-          alert('Failed to upload payment proof. Please try again.');
+          toast.error('Failed to upload payment proof. Please try again.');
           setLoading(false);
           setUploadingProof(false);
           return;
@@ -182,7 +183,7 @@ export function CheckoutPage() {
             // Navigate to success page
             navigate(`/order-confirmation/${orderData.order_number}`);
           } catch (error) {
-            alert('Payment verification failed. Please contact support.');
+            toast.error('Payment verification failed. Please contact support.');
             navigate('/orders');
           }
         },
@@ -196,7 +197,7 @@ export function CheckoutPage() {
         modal: {
           ondismiss: function () {
             setLoading(false);
-            alert('Payment cancelled');
+            toast.error('Payment cancelled');
           },
         },
       };
@@ -204,7 +205,7 @@ export function CheckoutPage() {
       const rzp = new window.Razorpay(options);
       rzp.open();
     } catch (error: any) {
-      alert(error.response?.data?.error?.message || 'Failed to create order');
+      toast.error(error.response?.data?.error?.message || 'Failed to create order');
       setLoading(false);
     }
   };

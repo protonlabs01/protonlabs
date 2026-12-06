@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { toast } from '../lib/toast';
 import { useNavigate } from 'react-router-dom';
 import {
   ShoppingCart,
@@ -76,7 +77,7 @@ export function AdminOrdersPage() {
       await bulkService.exportOrders(filters);
     } catch (error) {
       console.error('Export failed:', error);
-      alert('Failed to export orders');
+      toast.error('Failed to export orders');
     }
   };
 

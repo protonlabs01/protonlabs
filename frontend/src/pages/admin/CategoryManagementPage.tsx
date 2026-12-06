@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { toast } from '../lib/toast';
 import { FolderTree, Plus, Edit, Trash2, X, Save, Search } from 'lucide-react';
 import { productService, Category } from '../../services/product.service';
 import { adminService } from '../../services/admin.service';
@@ -75,7 +76,7 @@ export function CategoryManagementPage() {
       await adminService.deleteCategory(id);
       loadCategories();
     } catch (err: any) {
-      alert(err.response?.data?.error?.message || 'Failed to delete category');
+      toast.error(err.response?.data?.error?.message || 'Failed to delete category');
     }
   };
 

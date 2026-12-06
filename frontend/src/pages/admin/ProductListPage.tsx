@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { toast } from '../../lib/toast';
 import { useNavigate } from 'react-router-dom';
 import {
   Package,
@@ -46,10 +47,10 @@ export function ProductListPage() {
     setDeleting(id);
     try {
       const result = await adminService.deleteProduct(id);
-      alert(result.message);
+      toast.error(result.message);
       loadProducts();
     } catch (error: any) {
-      alert(error.response?.data?.error?.message || 'Failed to delete product');
+      toast.error(error.response?.data?.error?.message || 'Failed to delete product');
     } finally {
       setDeleting(null);
     }

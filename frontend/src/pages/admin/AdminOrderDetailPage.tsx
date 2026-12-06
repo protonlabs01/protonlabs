@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { toast } from '../lib/toast';
 import { useParams } from 'react-router-dom';
 import {
   ShoppingCart,
@@ -52,11 +53,11 @@ export function AdminOrderDetailPage() {
     setConfirmingBankTransfer(true);
     try {
       await adminService.confirmBankTransfer(order.id);
-      alert('Bank transfer confirmed! Order status updated to confirmed.');
+      toast.success('Bank transfer confirmed! Order status updated to confirmed.');
       loadOrder();
     } catch (error: any) {
       console.error('Failed to confirm bank transfer:', error);
-      alert(error.response?.data?.error?.message || 'Failed to confirm bank transfer');
+      toast.error(error.response?.data?.error?.message || 'Failed to confirm bank transfer');
     } finally {
       setConfirmingBankTransfer(false);
     }
@@ -82,17 +83,17 @@ export function AdminOrderDetailPage() {
     if (!order) return;
 
     if (newStatus === 'shipped' && !trackingNumber) {
-      alert('Tracking number is required for shipped status');
+      toast.warning('Tracking number is required for shipped status');
       return;
     }
 
     setUpdating(true);
     try {
       await adminService.updateOrderStatus(order.id, newStatus, trackingNumber);
-      alert('Order status updated successfully');
+      toast.error('Order status updated successfully');
       loadOrder();
     } catch (error: any) {
-      alert(error.response?.data?.error?.message || 'Failed to update status');
+      toast.error(error.response?.data?.error?.message || 'Failed to update status');
     } finally {
       setUpdating(false);
     }
@@ -104,11 +105,11 @@ export function AdminOrderDetailPage() {
     setUpdating(true);
     try {
       await adminService.cancelOrder(order.id, cancelReason);
-      alert('Order cancelled successfully');
+      toast.error('Order cancelled successfully');
       setShowCancelModal(false);
       loadOrder();
     } catch (error: any) {
-      alert(error.response?.data?.error?.message || 'Failed to cancel order');
+      toast.error(error.response?.data?.error?.message || 'Failed to cancel order');
     } finally {
       setUpdating(false);
     }

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { toast } from '../lib/toast';
 import {
   Settings,
   Plus,
@@ -99,13 +100,13 @@ export function AdminStockAdjustmentPage() {
     e.preventDefault();
 
     if (!selectedProduct) {
-      alert('Please select a product');
+      toast.warning('Please select a product');
       return;
     }
 
     const quantityChange = parseInt(formData.quantity_change);
     if (isNaN(quantityChange) || quantityChange === 0) {
-      alert('Please enter a valid quantity change (cannot be zero)');
+      toast.warning('Please enter a valid quantity change (cannot be zero)');
       return;
     }
 
@@ -119,7 +120,7 @@ export function AdminStockAdjustmentPage() {
         notes: formData.notes || undefined,
       });
 
-      alert('Stock adjusted successfully!');
+      toast.success('Stock adjusted successfully!');
 
       // Reset form
       setFormData({ quantity_change: '', reason: '', notes: '' });
@@ -131,7 +132,7 @@ export function AdminStockAdjustmentPage() {
       loadAdjustments();
     } catch (error: any) {
       console.error('Failed to adjust stock:', error);
-      alert(error.response?.data?.message || error.response?.data?.error || 'Failed to adjust stock');
+      toast.error(error.response?.data?.message || error.response?.data?.error || 'Failed to adjust stock');
     } finally {
       setLoading(false);
     }

@@ -120,7 +120,7 @@ export function RecordPaymentPage() {
 
     const amount = parseFloat(formData.amount);
     if (isNaN(amount) || amount <= 0) {
-      toast.error('Please enter a valid payment amount');
+      toast.warning('Please enter a valid payment amount');
       return;
     }
 

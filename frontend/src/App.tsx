@@ -3,6 +3,8 @@ import { Toaster } from 'sonner';
 import { AuthProvider } from './contexts/AuthContext';
 import { CartProvider } from './contexts/CartContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -40,10 +42,11 @@ import { BulkOperationsPage } from './pages/admin/BulkOperationsPage';
 function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <CartProvider>
-          <Toaster position="top-right" richColors closeButton />
-          <Routes>
+      <ErrorBoundary>
+        <AuthProvider>
+          <CartProvider>
+            <Toaster position="top-right" richColors closeButton />
+            <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/products" element={<ProductsPage />} />
           <Route path="/products/:id" element={<ProductDetailPage />} />
@@ -260,9 +263,13 @@ function App() {
               </ProtectedRoute>
             }
           />
+
+          {/* 404 Catch-all Route */}
+          <Route path="*" element={<NotFoundPage />} />
           </Routes>
-        </CartProvider>
-      </AuthProvider>
+          </CartProvider>
+        </AuthProvider>
+      </ErrorBoundary>
     </BrowserRouter>
   );
 }

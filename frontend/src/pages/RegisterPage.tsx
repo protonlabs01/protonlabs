@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { toast } from '../lib/toast';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   UserPlus,
@@ -68,7 +69,7 @@ export function RegisterPage() {
         },
       });
 
-      alert('Registration successful! Your account is pending approval.');
+      toast.success('Registration successful! Your account is pending approval.');
       navigate('/login');
     } catch (err: any) {
       setError(err.response?.data?.error?.message || 'Registration failed');

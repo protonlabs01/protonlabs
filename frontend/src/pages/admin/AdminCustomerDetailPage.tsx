@@ -69,7 +69,7 @@ export function AdminCustomerDetailPage() {
 
     const limit = parseFloat(creditLimit);
     if (isNaN(limit) || limit < 0) {
-      toast.error('Please enter a valid credit limit');
+      toast.warning('Please enter a valid credit limit');
       return;
     }
 

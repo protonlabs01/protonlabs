@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { toast } from '../lib/toast';
 import { useNavigate } from 'react-router-dom';
 import {
   PackagePlus,
@@ -67,12 +68,12 @@ export function AdminInventoryReceivePage() {
     e.preventDefault();
 
     if (!selectedProduct) {
-      alert('Please select a product');
+      toast.warning('Please select a product');
       return;
     }
 
     if (!formData.quantity_received || parseInt(formData.quantity_received) <= 0) {
-      alert('Please enter a valid quantity');
+      toast.warning('Please enter a valid quantity');
       return;
     }
 
@@ -89,11 +90,11 @@ export function AdminInventoryReceivePage() {
         notes: formData.notes || undefined,
       });
 
-      alert('Inventory received successfully!');
+      toast.error('Inventory received successfully!');
       navigate('/admin/inventory/receipts');
     } catch (error: any) {
       console.error('Failed to receive inventory:', error);
-      alert(error.response?.data?.error || 'Failed to receive inventory');
+      toast.error(error.response?.data?.error || 'Failed to receive inventory');
     } finally {
       setLoading(false);
     }

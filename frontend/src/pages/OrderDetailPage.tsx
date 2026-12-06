@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { toast } from '../lib/toast';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   Package,
@@ -61,11 +62,11 @@ export function OrderDetailPage() {
         }
       }
 
-      alert(message);
+      toast.error(message);
       navigate('/cart');
     } catch (error: any) {
       console.error('Failed to reorder:', error);
-      alert(error.response?.data?.error?.message || 'Failed to reorder');
+      toast.error(error.response?.data?.error?.message || 'Failed to reorder');
     } finally {
       setReordering(false);
     }

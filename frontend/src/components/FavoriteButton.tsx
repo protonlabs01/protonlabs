@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { favoriteService } from '../services/favorite.service';
 import { useAuth } from '../contexts/AuthContext';
+import { toast } from '../lib/toast';
 
 interface FavoriteButtonProps {
   productId: number;
@@ -24,7 +25,7 @@ export function FavoriteButton({ productId, initialIsFavorite = false, size = 'm
     e.stopPropagation();
 
     if (!user || user.role !== 'customer') {
-      alert('Please login as a customer to add favorites');
+      toast.warning('Please login as a customer to add favorites');
       return;
     }
 
@@ -39,7 +40,7 @@ export function FavoriteButton({ productId, initialIsFavorite = false, size = 'm
       }
     } catch (error) {
       console.error('Failed to toggle favorite:', error);
-      alert('Failed to update favorites');
+      toast.error('Failed to update favorites');
     } finally {
       setLoading(false);
     }

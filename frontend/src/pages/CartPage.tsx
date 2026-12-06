@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
+import { toast } from '../lib/toast';
 import { ShoppingCart, Minus, Plus, Trash2, ArrowRight, Package } from 'lucide-react';
 import { useCart } from '../contexts/CartContext';
 import { Layout } from '../components/Layout';
@@ -55,7 +56,7 @@ export function CartPage() {
     try {
       await updateQuantity(itemId, newQuantity);
     } catch (error: any) {
-      alert(error.response?.data?.error?.message || 'Failed to update quantity');
+      toast.error(error.response?.data?.error?.message || 'Failed to update quantity');
     }
   };
 
@@ -63,7 +64,7 @@ export function CartPage() {
     try {
       await removeItem(itemId);
     } catch (error) {
-      alert('Failed to remove item');
+      toast.error('Failed to remove item');
     }
   };
 

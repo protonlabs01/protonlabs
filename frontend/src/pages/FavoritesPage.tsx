@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { toast } from '../lib/toast';
 import { Link, useNavigate } from 'react-router-dom';
 import { Heart, ShoppingCart, Trash2, Package, ShoppingBag } from 'lucide-react';
 import { favoriteService, FavoriteProduct } from '../services/favorite.service';
@@ -38,7 +39,7 @@ export function FavoritesPage() {
       setFavorites(favorites.filter((fav) => fav.id !== productId));
     } catch (error) {
       console.error('Failed to remove favorite:', error);
-      alert('Failed to remove from favorites');
+      toast.error('Failed to remove from favorites');
     }
   };
 
@@ -47,10 +48,10 @@ export function FavoritesPage() {
     try {
       await cartService.addToCart(productId, 1);
       refreshCart();
-      alert(`${productName} added to cart!`);
+      toast.success(`${productName} added to cart!`);
     } catch (error) {
       console.error('Failed to add to cart:', error);
-      alert('Failed to add to cart');
+      toast.error('Failed to add to cart');
     } finally {
       setAddingToCart(null);
     }
