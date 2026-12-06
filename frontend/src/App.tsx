@@ -4,6 +4,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { CartProvider } from './contexts/CartContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { ScrollToTop } from './components/ScrollToTop';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
@@ -45,6 +46,7 @@ function App() {
       <ErrorBoundary>
         <AuthProvider>
           <CartProvider>
+            <ScrollToTop />
             <Toaster position="bottom-left" richColors closeButton />
             <Routes>
           <Route path="/" element={<HomePage />} />
