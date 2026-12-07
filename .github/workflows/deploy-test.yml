@@ -1,0 +1,129 @@
+name: Deploy to Test Environment
+
+on:
+  push:
+    branches:
+      - test
+  workflow_dispatch:
+
+env:
+  AWS_REGION: ap-south-1
+  NODE_VERSION: '20'
+
+jobs:
+  deploy-backend:
+    name: Deploy Backend to EC2
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install backend dependencies
+        run: |
+          cd backend
+          npm ci
+
+      - name: Build backend
+        run: |
+          cd backend
+          npm run build
+
+      - name: Deploy to EC2
+        env:
+          EC2_HOST: ${{ secrets.TEST_EC2_HOST }}
+          EC2_USER: ubuntu
+          EC2_KEY: ${{ secrets.TEST_EC2_SSH_KEY }}
+        run: |
+          # Save SSH key
+          echo "$EC2_KEY" > ec2_key.pem
+          chmod 400 ec2_key.pem
+
+          # Create deployment package
+          cd backend
+          tar -czf ../backend-deploy.tar.gz dist/ package.json package-lock.json node_modules/
+
+          # Copy to EC2
+          scp -i ../ec2_key.pem -o StrictHostKeyChecking=no \
+            ../backend-deploy.tar.gz $EC2_USER@$EC2_HOST:/tmp/
+
+          # Deploy on EC2
+          ssh -i ../ec2_key.pem -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST << 'EOF'
+            cd /var/www/protonlabs
+
+            # Backup current version
+            if [ -d "backend" ]; then
+              tar -czf backend-backup-$(date +%Y%m%d-%H%M%S).tar.gz backend/
+            fi
+
+            # Extract new version
+            tar -xzf /tmp/backend-deploy.tar.gz -C backend/
+
+            # Restart PM2
+            cd backend
+            NODE_ENV=test pm2 restart protonlabs-backend || NODE_ENV=test pm2 start dist/index.js --name protonlabs-backend
+            pm2 save
+
+            # Cleanup
+            rm /tmp/backend-deploy.tar.gz
+
+            echo "Backend deployment complete!"
+          EOF
+
+  deploy-frontend:
+    name: Deploy Frontend to S3
+    runs-on: ubuntu-latest
+    needs: deploy-backend
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install frontend dependencies
+        run: |
+          cd frontend
+          npm ci
+
+      - name: Build frontend
+        env:
+          VITE_API_URL: ${{ secrets.TEST_API_URL }}
+          VITE_RAZORPAY_KEY_ID: ${{ secrets.TEST_RAZORPAY_KEY_ID }}
+        run: |
+          cd frontend
+          npm run build
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Deploy to S3
+        run: |
+          aws s3 sync frontend/dist/ s3://${{ secrets.TEST_S3_BUCKET }} --delete
+
+      - name: Invalidate CloudFront cache
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ secrets.TEST_CLOUDFRONT_DISTRIBUTION_ID }} \
+            --paths "/*"
+
+      - name: Deployment summary
+        run: |
+          echo "✅ Frontend deployed to S3"
+          echo "✅ CloudFront cache invalidated"
+          echo "🌐 Frontend URL: https://${{ secrets.TEST_CLOUDFRONT_DOMAIN }}"
+          echo "🔧 Backend API: ${{ secrets.TEST_API_URL }}"
