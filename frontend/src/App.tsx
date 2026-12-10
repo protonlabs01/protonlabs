@@ -39,6 +39,7 @@ import { AdminInventoryReceivePage } from './pages/admin/AdminInventoryReceivePa
 import { AdminInventoryReceiptsPage } from './pages/admin/AdminInventoryReceiptsPage';
 import { AdminStockAdjustmentPage } from './pages/admin/AdminStockAdjustmentPage';
 import { BulkOperationsPage } from './pages/admin/BulkOperationsPage';
+import { AdminTestimonialsPage } from './pages/admin/AdminTestimonialsPage';
 
 function App() {
   return (
@@ -262,6 +263,14 @@ function App() {
             element={
               <ProtectedRoute requireRole="admin">
                 <BulkOperationsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/testimonials"
+            element={
+              <ProtectedRoute requireRole="admin">
+                <AdminTestimonialsPage />
               </ProtectedRoute>
             }
           />

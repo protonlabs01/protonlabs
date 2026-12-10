@@ -17,6 +17,7 @@ import {
   TrendingUp,
   FileText,
   DollarSign,
+  MessageSquareQuote,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { Button } from './ui/button';
@@ -79,6 +80,12 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       title: 'Users',
       items: [
         { name: 'Customers', path: '/admin/customers', icon: Users },
+      ],
+    },
+    {
+      title: 'Content',
+      items: [
+        { name: 'Testimonials', path: '/admin/testimonials', icon: MessageSquareQuote },
       ],
     },
   ];
