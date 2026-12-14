@@ -26,6 +26,7 @@ import contactRoutes from './routes/contact.routes.js';
 import configRoutes from './routes/config.routes.js';
 import testimonialRoutes from './routes/testimonial.routes.js';
 import adminTestimonialRoutes from './routes/admin/testimonial.routes.js';
+import paymentRoutes from './routes/payment.routes.js';
 
 export const app = express();
 
@@ -93,6 +94,7 @@ app.use('/api/quotes', quoteRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/config', configRoutes);
 app.use('/api/testimonials', testimonialRoutes);
+app.use('/api/payment', paymentRoutes);
 
 // Serve uploaded files
 app.use('/uploads', express.static('uploads'));
