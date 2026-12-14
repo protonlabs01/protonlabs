@@ -1,11 +1,19 @@
-import Razorpay = require('razorpay');
+import Razorpay from 'razorpay';
 import * as crypto from 'crypto';
 
-// Initialize Razorpay instance
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID || '',
-  key_secret: process.env.RAZORPAY_KEY_SECRET || '',
-});
+// Lazy-load Razorpay instance
+let razorpayInstance: any = null;
+
+function getRazorpayInstance() {
+  if (!razorpayInstance) {
+    // @ts-ignore - Razorpay uses CommonJS exports
+    razorpayInstance = new Razorpay({
+      key_id: process.env.RAZORPAY_KEY_ID || '',
+      key_secret: process.env.RAZORPAY_KEY_SECRET || '',
+    });
+  }
+  return razorpayInstance;
+}
 
 export interface CreateOrderParams {
   amount: number; // in paise
@@ -34,6 +42,7 @@ export async function createRazorpayOrder(params: CreateOrderParams) {
   }
 
   try {
+    const razorpay = getRazorpayInstance();
     const order = await razorpay.orders.create({
       amount,
       currency,
@@ -76,6 +85,7 @@ export function verifyRazorpaySignature(params: VerifyPaymentParams): boolean {
  */
 export async function fetchPaymentDetails(paymentId: string) {
   try {
+    const razorpay = getRazorpayInstance();
     const payment = await razorpay.payments.fetch(paymentId);
     return payment;
   } catch (error) {
@@ -93,6 +103,7 @@ export async function fetchPaymentDetails(paymentId: string) {
  */
 export async function capturePayment(paymentId: string, amount: number, currency = 'INR') {
   try {
+    const razorpay = getRazorpayInstance();
     const payment = await razorpay.payments.capture(paymentId, amount, currency);
     return payment;
   } catch (error) {
@@ -109,6 +120,7 @@ export async function capturePayment(paymentId: string, amount: number, currency
  */
 export async function refundPayment(paymentId: string, amount?: number) {
   try {
+    const razorpay = getRazorpayInstance();
     const refund = await razorpay.payments.refund(paymentId, {
       amount,
     });
