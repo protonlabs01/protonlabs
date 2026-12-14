@@ -27,16 +27,19 @@ import { ProductCard } from '../components/ProductCard';
 import { CartIcon } from '../components/CartIcon';
 import { useAuth } from '../contexts/AuthContext';
 import { productService, Product, Category } from '../services/product.service';
+import { testimonialService, Testimonial } from '../services/testimonial.service';
 
 export function HomePage() {
   const { user } = useAuth();
   const [categories, setCategories] = useState<Category[]>([]);
   const [popularProducts, setPopularProducts] = useState<Product[]>([]);
+  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     loadCategories();
     loadPopularProducts();
+    loadTestimonials();
   }, []);
 
   const loadCategories = async () => {
@@ -54,6 +57,17 @@ export function HomePage() {
       setPopularProducts(response.products);
     } catch (error) {
       console.error('Failed to load products:', error);
+    }
+  };
+
+  const loadTestimonials = async () => {
+    try {
+      const data = await testimonialService.getPublicTestimonials(true); // Get featured only
+      setTestimonials(data);
+    } catch (error) {
+      console.error('Failed to load testimonials:', error);
+      // Fallback to empty array if API fails
+      setTestimonials([]);
     }
   };
 
@@ -624,54 +638,81 @@ export function HomePage() {
           </div>
 
           <div className="grid md:grid-cols-3 gap-6 md:gap-8">
-            {[
-              {
-                quote: "ProtonLabs has streamlined our procurement process. Same-day delivery and credit terms are game-changers.",
-                author: "Dr. Priya Sharma",
-                role: "Lab Director",
-                org: "AIIMS Research Center",
-                metric: "30% faster ordering"
-              },
-              {
-                quote: "Outstanding product quality and technical support. Their HSN-compliant invoicing saves us hours of accounting work.",
-                author: "Rajesh Kumar",
-                role: "Purchase Manager",
-                org: "Apollo Hospitals",
-                metric: "Zero invoice errors"
-              },
-              {
-                quote: "The bulk ordering system and dedicated account manager make managing our lab supplies effortless.",
-                author: "Prof. Anil Desai",
-                role: "Department Head",
-                org: "IIT Mumbai",
-                metric: "20% cost savings"
-              }
-            ].map((testimonial, index) => (
-              <Card key={index} className="relative overflow-hidden hover:shadow-xl transition-all group">
+            {testimonials.length > 0 ? testimonials.slice(0, 3).map((testimonial) => (
+              <Card key={testimonial.id} className="relative overflow-hidden hover:shadow-xl transition-all group">
                 <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-teal-500 to-indigo-500"></div>
                 <CardContent className="p-8">
                   <div className="flex gap-1 mb-4">
-                    {[...Array(5)].map((_, i) => (
+                    {[...Array(testimonial.rating)].map((_, i) => (
                       <Star key={i} className="w-5 h-5 fill-amber-400 text-amber-400" />
                     ))}
                   </div>
-                  <p className="text-gray-700 mb-6 italic">"{testimonial.quote}"</p>
+                  <p className="text-gray-700 mb-6 italic">"{testimonial.testimonial_text}"</p>
                   <div className="flex items-center gap-4 mb-4">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-teal-400 to-indigo-500 flex items-center justify-center text-white font-bold text-lg">
-                      {testimonial.author.charAt(0)}
-                    </div>
+                    {testimonial.photo_url ? (
+                      <img
+                        src={testimonial.photo_url}
+                        alt={testimonial.customer_name}
+                        className="w-12 h-12 rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-teal-400 to-indigo-500 flex items-center justify-center text-white font-bold text-lg">
+                        {testimonial.customer_name.charAt(0)}
+                      </div>
+                    )}
                     <div>
-                      <div className="font-semibold text-gray-900">{testimonial.author}</div>
-                      <div className="text-sm text-gray-600">{testimonial.role}</div>
-                      <div className="text-sm text-gray-500">{testimonial.org}</div>
+                      <div className="font-semibold text-gray-900">{testimonial.customer_name}</div>
+                      {testimonial.role && <div className="text-sm text-gray-600">{testimonial.role}</div>}
+                      <div className="text-sm text-gray-500">{testimonial.company_name}</div>
                     </div>
                   </div>
-                  <Badge className="bg-gradient-to-r from-teal-100 to-indigo-100 text-teal-700 hover:from-teal-100 hover:to-indigo-100">
-                    {testimonial.metric}
-                  </Badge>
                 </CardContent>
               </Card>
-            ))}
+            )) : (
+              // Fallback to default testimonials if none in database
+              [
+                {
+                  quote: "ProtonLabs has streamlined our procurement process. Same-day delivery and credit terms are game-changers.",
+                  author: "Dr. Priya Sharma",
+                  role: "Lab Director",
+                  org: "AIIMS Research Center"
+                },
+                {
+                  quote: "Outstanding product quality and technical support. Their HSN-compliant invoicing saves us hours of accounting work.",
+                  author: "Rajesh Kumar",
+                  role: "Purchase Manager",
+                  org: "Apollo Hospitals"
+                },
+                {
+                  quote: "The bulk ordering system and dedicated account manager make managing our lab supplies effortless.",
+                  author: "Prof. Anil Desai",
+                  role: "Department Head",
+                  org: "IIT Mumbai"
+                }
+              ].map((testimonial, index) => (
+                <Card key={index} className="relative overflow-hidden hover:shadow-xl transition-all group">
+                  <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-teal-500 to-indigo-500"></div>
+                  <CardContent className="p-8">
+                    <div className="flex gap-1 mb-4">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} className="w-5 h-5 fill-amber-400 text-amber-400" />
+                      ))}
+                    </div>
+                    <p className="text-gray-700 mb-6 italic">"{testimonial.quote}"</p>
+                    <div className="flex items-center gap-4 mb-4">
+                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-teal-400 to-indigo-500 flex items-center justify-center text-white font-bold text-lg">
+                        {testimonial.author.charAt(0)}
+                      </div>
+                      <div>
+                        <div className="font-semibold text-gray-900">{testimonial.author}</div>
+                        <div className="text-sm text-gray-600">{testimonial.role}</div>
+                        <div className="text-sm text-gray-500">{testimonial.org}</div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )}
           </div>
         </div>
       </section>

@@ -6,8 +6,8 @@ const pool = new Pool({
   host: process.env.DB_HOST || 'localhost',
   port: parseInt(process.env.DB_PORT || '5432'),
   database: process.env.DB_NAME || 'protonlabs_dev',
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
+  user: process.env.DB_USER || (process.env.NODE_ENV === 'test' ? 'postgres' : undefined),
+  password: process.env.DB_PASSWORD || (process.env.NODE_ENV === 'test' ? 'postgres' : undefined),
   max: 10,
 });
 

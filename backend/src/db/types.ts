@@ -19,6 +19,7 @@ export interface Database {
   payments: PaymentsTable;
   favorites: FavoritesTable;
   system_config: SystemConfigTable;
+  testimonials: TestimonialsTable;
 }
 
 // Users
@@ -338,3 +339,23 @@ export interface SystemConfigTable {
 export type SystemConfig = Selectable<SystemConfigTable>;
 export type NewSystemConfig = Insertable<SystemConfigTable>;
 export type SystemConfigUpdate = Updateable<SystemConfigTable>;
+
+// Testimonials
+export interface TestimonialsTable {
+  id: Generated<number>;
+  customer_name: string;
+  company_name: string;
+  role: string | null;
+  testimonial_text: string;
+  rating: ColumnType<number, number | undefined, number>;
+  photo_url: string | null;
+  is_featured: ColumnType<boolean, boolean | undefined, boolean>;
+  is_active: ColumnType<boolean, boolean | undefined, boolean>;
+  display_order: ColumnType<number, number | undefined, number>;
+  created_at: ColumnType<Date, string | undefined, never>;
+  updated_at: ColumnType<Date, string | undefined, string>;
+}
+
+export type Testimonial = Selectable<TestimonialsTable>;
+export type NewTestimonial = Insertable<TestimonialsTable>;
+export type TestimonialUpdate = Updateable<TestimonialsTable>;

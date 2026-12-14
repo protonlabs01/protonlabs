@@ -24,6 +24,8 @@ import adminAnalyticsRoutes from './routes/admin/analytics.routes.js';
 import quoteRoutes from './routes/quote.routes.js';
 import contactRoutes from './routes/contact.routes.js';
 import configRoutes from './routes/config.routes.js';
+import testimonialRoutes from './routes/testimonial.routes.js';
+import adminTestimonialRoutes from './routes/admin/testimonial.routes.js';
 
 export const app = express();
 
@@ -90,6 +92,7 @@ app.use('/api/invoices', invoiceRoutes);
 app.use('/api/quotes', quoteRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/config', configRoutes);
+app.use('/api/testimonials', testimonialRoutes);
 
 // Serve uploaded files
 app.use('/uploads', express.static('uploads'));
@@ -102,6 +105,7 @@ app.use('/api/admin/invoices', adminInvoiceRoutes);
 app.use('/api/admin/payments', adminPaymentRoutes);
 app.use('/api/admin/quotes', adminQuoteRoutes);
 app.use('/api/admin/analytics', adminAnalyticsRoutes);
+app.use('/api/admin/testimonials', adminTestimonialRoutes);
 
 // 404 handler
 app.use((_req, res) => {
