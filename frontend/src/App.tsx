@@ -40,6 +40,7 @@ import { AdminInventoryReceiptsPage } from './pages/admin/AdminInventoryReceipts
 import { AdminStockAdjustmentPage } from './pages/admin/AdminStockAdjustmentPage';
 import { BulkOperationsPage } from './pages/admin/BulkOperationsPage';
 import { AdminTestimonialsPage } from './pages/admin/AdminTestimonialsPage';
+import { PaymentDemo } from './pages/PaymentDemo';
 
 function App() {
   return (
@@ -55,6 +56,7 @@ function App() {
           <Route path="/products/:id" element={<ProductDetailPage />} />
           <Route path="/search" element={<SearchResultsPage />} />
           <Route path="/cart" element={<CartPage />} />
+          <Route path="/payment-demo" element={<PaymentDemo />} />
           <Route
             path="/checkout"
             element={
