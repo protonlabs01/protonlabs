@@ -9,6 +9,7 @@ const pool = new Pool({
   user: process.env.DB_USER || (process.env.NODE_ENV === 'test' ? 'postgres' : undefined),
   password: process.env.DB_PASSWORD || (process.env.NODE_ENV === 'test' ? 'postgres' : undefined),
   max: 10,
+  ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
 });
 
 export const db = new Kysely<Database>({
