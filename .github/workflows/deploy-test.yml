@@ -25,16 +25,6 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
 
-      - name: Install backend dependencies
-        run: |
-          cd backend
-          npm ci
-
-      - name: Build backend
-        run: |
-          cd backend
-          npm run build
-
       - name: Deploy to EC2
         env:
           EC2_HOST: ${{ secrets.TEST_EC2_HOST }}
@@ -45,36 +35,29 @@ jobs:
           echo "$EC2_KEY" > ec2_key.pem
           chmod 400 ec2_key.pem
 
-          # Create deployment package
-          cd backend
-          tar -czf ../backend-deploy.tar.gz dist/ package.json package-lock.json node_modules/
-
-          # Copy to EC2
-          scp -i ../ec2_key.pem -o StrictHostKeyChecking=no \
-            ../backend-deploy.tar.gz $EC2_USER@$EC2_HOST:/tmp/
-
           # Deploy on EC2
-          ssh -i ../ec2_key.pem -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST << 'EOF'
+          ssh -i ec2_key.pem -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST << 'EOF'
+            set -e
+
             cd /var/www/protonlabs
 
-            # Backup current version
-            if [ -d "backend" ]; then
-              tar -czf backend-backup-$(date +%Y%m%d-%H%M%S).tar.gz backend/
-            fi
+            echo "📥 Pulling latest code..."
+            git fetch origin
+            git reset --hard origin/test
 
-            # Extract new version
-            tar -xzf /tmp/backend-deploy.tar.gz -C backend/
-
-            # Restart PM2
+            echo "📦 Installing dependencies..."
             cd backend
-            NODE_ENV=test pm2 restart protonlabs-backend || NODE_ENV=test pm2 start dist/index.js --name protonlabs-backend
-            pm2 save
+            npm install
 
-            # Cleanup
-            rm /tmp/backend-deploy.tar.gz
+            echo "🔄 Restarting backend..."
+            pm2 restart protonlabs-backend
 
-            echo "Backend deployment complete!"
+            echo "✅ Backend deployment complete!"
+            pm2 status
           EOF
+
+          # Cleanup
+          rm -f ec2_key.pem
 
   deploy-frontend:
     name: Deploy Frontend to S3
@@ -115,15 +98,11 @@ jobs:
         run: |
           aws s3 sync frontend/dist/ s3://${{ secrets.TEST_S3_BUCKET }} --delete
 
-      - name: Invalidate CloudFront cache
-        run: |
-          aws cloudfront create-invalidation \
-            --distribution-id ${{ secrets.TEST_CLOUDFRONT_DISTRIBUTION_ID }} \
-            --paths "/*"
-
       - name: Deployment summary
         run: |
-          echo "✅ Frontend deployed to S3"
-          echo "✅ CloudFront cache invalidated"
-          echo "🌐 Frontend URL: https://${{ secrets.TEST_CLOUDFRONT_DOMAIN }}"
+          echo "=================================="
+          echo "✅ Deployment Complete!"
+          echo "=================================="
+          echo "🌐 Frontend: http://${{ secrets.TEST_S3_BUCKET }}.s3-website.${{ env.AWS_REGION }}.amazonaws.com"
           echo "🔧 Backend API: ${{ secrets.TEST_API_URL }}"
+          echo "=================================="

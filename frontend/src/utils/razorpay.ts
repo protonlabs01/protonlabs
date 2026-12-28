@@ -2,6 +2,8 @@ import axios from 'axios';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
+console.log('Razorpay utils loaded - API_URL:', API_URL);
+
 export interface RazorpayConfig {
   key_id: string;
   test_mode: boolean;
@@ -49,10 +51,17 @@ export interface VerifyPaymentResponse {
  * Fetch Razorpay configuration from backend
  */
 export async function getRazorpayConfig(): Promise<RazorpayConfig> {
-  const response = await axios.get<{ success: boolean } & RazorpayConfig>(
-    `${API_URL}/payment/config`
-  );
-  return response.data;
+  try {
+    console.log('Fetching config from:', `${API_URL}/payment/config`);
+    const response = await axios.get<{ success: boolean } & RazorpayConfig>(
+      `${API_URL}/payment/config`
+    );
+    console.log('Raw API response:', response.data);
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch Razorpay config:', error);
+    throw error;
+  }
 }
 
 /**
@@ -147,6 +156,13 @@ export async function openRazorpayCheckout(options: RazorpayOptions): Promise<vo
   if (!scriptLoaded || !window.Razorpay) {
     throw new Error('Failed to load Razorpay checkout script');
   }
+
+  // Validate that key is present
+  if (!options.key || options.key.trim() === '') {
+    throw new Error('Razorpay key is required but was not provided');
+  }
+
+  console.log('Initializing Razorpay with key:', options.key.substring(0, 10) + '...');
 
   const razorpay = new window.Razorpay(options);
   razorpay.open();

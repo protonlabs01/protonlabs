@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Plus, Edit, Trash2, Star, Eye, EyeOff } from 'lucide-react';
+import { Plus, Edit, Trash2, Star } from 'lucide-react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent } from '../../components/ui/card';
