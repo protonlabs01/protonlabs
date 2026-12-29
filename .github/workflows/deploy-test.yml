@@ -77,7 +77,8 @@ jobs:
       - name: Install frontend dependencies
         run: |
           cd frontend
-          npm ci --include=optional
+          rm -f package-lock.json
+          npm install
 
       - name: Build frontend
         env:
