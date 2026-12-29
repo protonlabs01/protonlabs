@@ -37,12 +37,10 @@ export function RazorpayButton({
   onError,
   onDismiss,
 }: RazorpayButtonProps) {
-  console.log('RazorpayButton rendered - version with logging');
   const { initiatePayment, loading } = useRazorpay();
   const [processing, setProcessing] = useState(false);
 
   const handlePayment = async () => {
-    console.log('Payment button clicked!');
     setProcessing(true);
 
     await initiatePayment({

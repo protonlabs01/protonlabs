@@ -40,20 +40,7 @@ export function useRazorpay() {
 
     try {
       // 1. Get Razorpay configuration
-      console.log('Fetching Razorpay config...');
       const config = await getRazorpayConfig();
-      console.log('Razorpay config received:', {
-        hasKeyId: !!config.key_id,
-        keyIdLength: config.key_id?.length,
-        keyIdPreview: config.key_id?.substring(0, 10),
-        fullConfig: config
-      });
-
-      // Validate that we have a key_id
-      if (!config.key_id) {
-        console.error('Config validation failed - no key_id in config:', config);
-        throw new Error('Razorpay is not configured. Please contact support.');
-      }
 
       // 2. Convert amount to paise (minimum 100 paise = ₹1)
       const amountInPaise = Math.round(options.amount * 100);
