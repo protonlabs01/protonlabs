@@ -1,9 +1,6 @@
 name: Deploy to Test Environment
 
 on:
-  push:
-    branches:
-      - test
   workflow_dispatch:
 
 env:
