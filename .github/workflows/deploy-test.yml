@@ -72,12 +72,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
 
       - name: Install frontend dependencies
         run: |
           cd frontend
-          rm -f package-lock.json
+          rm -rf node_modules package-lock.json
           npm install
 
       - name: Build frontend
