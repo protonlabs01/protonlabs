@@ -19,12 +19,6 @@ import { Card, CardContent } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
 import { Input } from '../components/ui/input';
 
-declare global {
-  interface Window {
-    Razorpay: any;
-  }
-}
-
 export function CheckoutPage() {
   const { cart, refreshCart } = useCart();
   const navigate = useNavigate();
@@ -163,10 +157,10 @@ export function CheckoutPage() {
       const options = {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
         amount: (orderData.amount || 0) * 100, // Amount in paise
-        currency: orderData.currency,
+        currency: orderData.currency || 'INR',
         name: 'ProtonLabs',
         description: 'Chemical Products Order',
-        order_id: orderData.razorpay_order_id,
+        order_id: orderData.razorpay_order_id || '',
         handler: async function (response: any) {
           try {
             // Verify payment on backend
@@ -201,6 +195,10 @@ export function CheckoutPage() {
           },
         },
       };
+
+      if (!window.Razorpay) {
+        throw new Error('Razorpay SDK not loaded');
+      }
 
       const rzp = new window.Razorpay(options);
       rzp.open();

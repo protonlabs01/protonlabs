@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { toast } from '../../lib/toast';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Package,
