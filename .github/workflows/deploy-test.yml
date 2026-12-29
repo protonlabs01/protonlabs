@@ -27,20 +27,21 @@ jobs:
           EC2_HOST: ${{ secrets.TEST_EC2_HOST }}
           EC2_USER: ubuntu
           EC2_KEY: ${{ secrets.TEST_EC2_SSH_KEY }}
+          DEPLOY_BRANCH: ${{ github.ref_name }}
         run: |
           # Save SSH key
           echo "$EC2_KEY" > ec2_key.pem
           chmod 400 ec2_key.pem
 
           # Deploy on EC2
-          ssh -i ec2_key.pem -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST << 'EOF'
+          ssh -i ec2_key.pem -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST << EOF
             set -e
 
             cd /var/www/protonlabs
 
-            echo "📥 Pulling latest code..."
+            echo "📥 Pulling latest code from ${DEPLOY_BRANCH}..."
             git fetch origin
-            git reset --hard origin/test
+            git reset --hard origin/${DEPLOY_BRANCH}
 
             echo "📦 Installing dependencies..."
             cd backend
