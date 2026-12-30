@@ -14,19 +14,48 @@ B2B chemical supply platform for labs and hospitals with credit management, GST-
 
 ```
 protonlabs/
-├── backend/           # Node.js/Express API server
+├── backend/                    # Node.js/Express API server
 │   ├── src/
-│   │   ├── db/       # Database connection, migrations, types
-│   │   ├── __tests__/# API integration tests
-│   │   ├── app.ts    # Express app setup
-│   │   └── index.ts  # Server entry point
+│   │   ├── db/                # Database connection, migrations, types
+│   │   ├── controllers/       # Route handlers
+│   │   ├── middleware/        # Express middleware
+│   │   ├── services/          # Business logic
+│   │   ├── __tests__/         # API integration tests
+│   │   ├── app.ts             # Express app setup
+│   │   └── index.ts           # Server entry point
 │   └── package.json
-├── frontend/          # React application
+├── frontend/                   # React application
 │   ├── src/
-│   │   ├── App.tsx   # Main app component
-│   │   └── main.tsx  # App entry point
+│   │   ├── components/        # React components
+│   │   ├── pages/             # Page components
+│   │   ├── services/          # API client services
+│   │   ├── hooks/             # Custom React hooks
+│   │   ├── utils/             # Utility functions
+│   │   ├── App.tsx            # Main app component
+│   │   └── main.tsx           # App entry point
 │   └── package.json
-└── package.json       # Root workspace config
+├── docs/                       # Documentation
+│   ├── adr/                   # Architectural Decision Records
+│   ├── agents/                # Agent/AI configurations
+│   ├── PROJECT_OVERVIEW.md    # Business requirements
+│   ├── SPEC.md                # Technical specification
+│   ├── GLOSSARY.md            # Domain terminology
+│   ├── RAZORPAY_INTEGRATION.md
+│   ├── AWS_DEPLOYMENT_GUIDE.md
+│   └── SUBDOMAIN_SETUP.md
+├── scripts/                    # Deployment & utility scripts
+│   ├── deploy-frontend.sh     # Frontend deployment to S3
+│   ├── setup-backend-ec2.sh   # EC2 backend setup
+│   ├── setup-ssl-subdomain.sh # SSL configuration
+│   └── setup-cloudfront-ssl.sh
+├── .github/                    # GitHub Actions workflows
+│   └── workflows/
+│       ├── ci.yml             # Continuous Integration
+│       └── deploy-test.yml    # Test environment deployment
+├── .gitignore                  # Git ignore rules
+├── CLAUDE.md                   # Claude AI project instructions
+├── package.json                # Root workspace config
+└── README.md                   # This file
 ```
 
 ## Prerequisites
@@ -310,12 +339,54 @@ After foundation setup:
 
 See `TICKETS_SUMMARY.md` for the complete implementation roadmap.
 
+## Deployment
+
+### Test Environment
+
+- **Frontend:** http://13.203.202.132 (temporary IP-based access)
+- **Backend API:** http://13.203.202.132/api/
+- **Backend SSL:** https://api-test.protonlabz.com
+
+### Deployment Scripts
+
+All deployment scripts are in the `scripts/` directory:
+
+- **`deploy-frontend.sh`** - Deploy frontend to S3
+- **`setup-backend-ec2.sh`** - Initial EC2 backend setup
+- **`setup-ssl-subdomain.sh`** - Configure SSL with Let's Encrypt
+- **`setup-cloudfront-ssl.sh`** - Setup CloudFront with ACM certificate
+
+### Manual Deployment
+
+**Frontend:**
+```bash
+cd frontend
+npm run build
+aws s3 sync dist/ s3://protonlabs-test-frontend-2026 --delete
+```
+
+**Backend (via GitHub Actions):**
+- Workflow: `.github/workflows/deploy-test.yml`
+- Trigger: Manual workflow dispatch
+- Branch: main or test
+
+For detailed deployment instructions, see:
+- `docs/AWS_DEPLOYMENT_GUIDE.md`
+- `docs/SUBDOMAIN_SETUP.md`
+- `docs/DEPLOY_TEST_QUICKSTART.md`
+
 ## Documentation
 
-- `GLOSSARY.md` - Domain terminology
-- `SPEC.md` - Detailed technical specification
-- `PROJECT_OVERVIEW.md` - High-level business requirements
-- `docs/adr/` - Architectural decision records
+Documentation is organized in the `docs/` directory:
+
+- **`PROJECT_OVERVIEW.md`** - High-level business requirements
+- **`SPEC.md`** - Detailed technical specification  
+- **`GLOSSARY.md`** - Domain terminology
+- **`RAZORPAY_INTEGRATION.md`** - Payment gateway setup
+- **`AWS_DEPLOYMENT_GUIDE.md`** - AWS infrastructure setup
+- **`SUBDOMAIN_SETUP.md`** - Custom domain configuration
+- **`docs/adr/`** - Architectural decision records
+- **`docs/agents/`** - AI agent configurations
 
 ## License
 
