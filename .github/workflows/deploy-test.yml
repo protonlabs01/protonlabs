@@ -71,20 +71,20 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      - name: Install frontend dependencies
+      - name: Install dependencies
         run: |
-          cd frontend
-          rm -rf node_modules package-lock.json
+          # Install root dependencies first (monorepo workspaces)
           npm install
-          npm install @rollup/rollup-linux-x64-gnu --no-save
+
+          # Install optional native dependencies for Linux
+          npm install @rollup/rollup-linux-x64-gnu lightningcss-linux-x64-gnu --no-save
 
       - name: Build frontend
         env:
           VITE_API_URL: ${{ secrets.TEST_API_URL }}
           VITE_RAZORPAY_KEY_ID: ${{ secrets.TEST_RAZORPAY_KEY_ID }}
         run: |
-          cd frontend
-          npm run build
+          npm run build --workspace=frontend
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
